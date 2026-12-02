@@ -1,8 +1,6 @@
 (() => {
     'use strict';
 
-    // The comparison reference and process outcomes describe one illustrative report.
-    // Only the recorded band level is computed from WeldingSignal.
     const maxScore = 100;
     const deductions = Object.freeze({ gas: 10, spatter: 7, humping: 5 });
     const gas = Object.freeze({

@@ -10,6 +10,8 @@
         code: '<path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-14-2 16"/>',
         chevron: '<path d="m9 18 6-6-6-6"/>',
         plus: '<path d="M12 5v14M5 12h14"/>',
+        search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5"/>',
+        more: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.2"/>',
         play: '<path d="m9 6 10 6-10 6z" fill="currentColor" stroke="none"/>',
         pause: '<path d="M9 5v14m6-14v14" stroke-width="2.6"/>',
         photo: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.4"/><path d="m4 17 4-3.8 3.2 2.7L16 11l4.5 4.7"/>',
@@ -51,6 +53,8 @@
     const scanStatus = $('home-scan-status');
     const demoDuration = 3000;
     const panels = [];
+    const defaultDeviceId = TenData.homeDemoDevice().id;
+    const catalogById = new Map(TenData.sampleCatalog().map(device => [device.id, device]));
     let data = TenData.load();
     let settingsData;
     let tab = 'home';
@@ -66,12 +70,26 @@
         return body.querySelector('[data-managed-device-list], [data-managed-developer-list]') || body;
     }
 
-    function notice(message) {
+    function notice(message, undo) {
         const toast = $('toast');
         window.clearTimeout(toastTimer);
+        (panels.length ? sheet : $('demo-app')).append(toast);
         toast.textContent = message;
+        if (undo) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = '되돌리기';
+            button.addEventListener('click', undo, { once: true });
+            toast.append(button);
+        }
         toast.classList.add('is-visible');
-        toastTimer = window.setTimeout(() => toast.classList.remove('is-visible'), 3200);
+        toastTimer = window.setTimeout(() => {
+            if (toast.contains(document.activeElement)) {
+                (panels.length ? sheet : nav.querySelector('[aria-current]'))?.focus({ preventScroll: true });
+            }
+            toast.classList.remove('is-visible');
+            toast.replaceChildren();
+        }, undo ? 7500 : 3200);
     }
 
     function renderHomeGreeting(animate = false) {
@@ -197,7 +215,7 @@
             case 'device': return ['장비 정보', DemoViews.device(data, id)];
             case 'profile': return ['프로필 설정', DemoViews.profile(data)];
             case 'reports': return ['리포트 관리', DemoViews.reports(data)];
-            case 'manage-devices': return ['보유장비 관리', DemoViews.devices(data)];
+            case 'manage-devices': return ['보유 장비 관리', DemoViews.devices(data)];
             case 'manage-developers': return ['개발자 정보', DemoViews.developers(data)];
             case 'device-form': return ['장비 추가', DemoViews.deviceForm()];
             case 'developer-form': {
@@ -211,19 +229,28 @@
                 return ['장비 정보', device ? DemoInventory.detailStory(device, data, current)
                     : '<div class="empty-state"><strong>장비를 찾을 수 없습니다</strong></div>'];
             }
-            case 'report-loading': return ['AI 분석 리포트', current.report?.recording === 'welding-demo'
+            case 'report-loading': return ['분석 리포트', current.report?.recording === 'welding-demo'
                 ? WeldingReport.skeleton()
                 : StoryReport.skeleton()];
             case 'report': {
                 const report = current.report || savedReport(id);
-                if (!report) return ['AI 분석 리포트', '<div class="empty-state"><strong>리포트를 찾을 수 없습니다</strong></div>'];
+                if (!report) return ['분석 리포트', '<div class="empty-state"><strong>리포트를 찾을 수 없습니다</strong></div>'];
                 const registered = activeDevice(report.deviceId);
-                const device = current.device || registered;
+                const device = current.device || registered || catalogById.get(report.deviceId);
                 const image = device?.model === report.model ? device?.image : '';
                 const renderer = report.recording === 'welding-demo' ? WeldingReport : StoryReport;
-                return ['AI 분석 리포트', renderer.render(report, { canRepeat: Boolean(registered), image })];
+                return ['분석 리포트', renderer.render(report, {
+                    canRepeat: Boolean(registered),
+                    canAddDevice: !data.devices.length,
+                    image
+                })];
             }
             case 'report-chat': return ['', ReportChat.render()];
+            case 'getting-started': return ['점검 시작 가이드', `<div class="getting-started">
+                <p>장비를 등록하면 장비별 점검 기록을 모아 볼 수 있어요.</p>
+                <button class="btn-primary" type="button" data-action="add-device">${DemoIcon('plus', 20)} 내 장비 등록</button>
+                <button class="btn-secondary" type="button" data-action="start-home-scan">${DemoIcon('waveform', 20)} 가동음 점검 시작</button>
+            </div>`];
             case 'missing-tag': return ['등록되지 않은 장비', '<div class="empty-state"><p>이 브라우저에 연결된 장비가 없습니다.</p><button class="btn-primary" type="button" data-action="add-device">장비 추가</button></div>'];
             case 'tag-link': return ['NFC 링크', `<div class="form-stack"><label class="field"><span>장비 링크</span>
                 <input id="tag-link-value" type="url" value="${escape(current.url)}" readonly></label></div>`];
@@ -242,6 +269,9 @@
         sheetLayer.classList.toggle('is-open', open);
         mainScreen.inert = open;
         nav.inert = open;
+        const toast = $('toast');
+        if (open && toast.parentElement !== sheet) sheet.append(toast);
+        if (!open && toast.parentElement === sheet) $('demo-app').append(toast);
         if (!open) return;
 
         const [title, html] = panelContent(current);
@@ -324,11 +354,11 @@
     }
 
     function openDeviceStory(id, trigger) {
-        if (!activeDevice(id)) return notice('등록된 장비를 찾을 수 없습니다.');
+        if (!activeDevice(id)) return notice('장비를 찾을 수 없습니다.');
         const animate = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         panel(animate ? 'device-story-loading' : 'device-story', id);
         if (panels.length === 1) focusReturn = trigger;
-        if (animate) finishSheetLoading('device-story', 620);
+        if (animate) finishSheetLoading('device-story', 210);
     }
 
     function revealReport(device, fromHome) {
@@ -347,7 +377,7 @@
         if (!fromHome) panels.pop();
         panel('report-loading', report.id, { report, device });
         if (fromHome) focusReturn = scanButton;
-        finishSheetLoading('report', 720, () => {
+        finishSheetLoading('report', 320, () => {
             if (data.storageIssue) notice(data.storageIssue);
         });
     }
@@ -394,12 +424,17 @@
         run.frame = requestAnimationFrame(tick);
     }
 
-    function remeasure(id) {
-        const device = activeDevice(id);
-        if (!device) return notice('등록된 장비를 찾을 수 없습니다.');
+    function startHomeScan(device) {
+        if (!device) return notice('장비를 찾을 수 없습니다.');
         changeTab('home', scanButton);
         scanButton.focus({ preventScroll: true });
         beginDemo(device, true);
+    }
+
+    function homeInspection() {
+        const device = activeDevice(defaultDeviceId) || data.devices[0];
+        if (device) startHomeScan(device);
+        else panel('device-form');
     }
 
     function tagUrl(id) {
@@ -421,7 +456,8 @@
     }
 
     function download(id) {
-        const saved = savedReport(id);
+        const current = panels.at(-1);
+        const saved = current?.id === id ? current.report || savedReport(id) : savedReport(id);
         if (!saved) return notice('저장할 리포트를 찾을 수 없습니다.');
         const report = TenData.reportForDisplay(saved);
         const details = report.recording === 'welding-demo' ? WeldingReport.exportLines() : [
@@ -431,7 +467,8 @@
             '', '분석 근거', ...report.observations, '', '확인할 항목', ...report.nextChecks
         ];
         const createdAt = new Date(report.createdAt);
-        const text = ['10초만 AI 분석 리포트', [report.deviceName, report.model].filter(Boolean).join(' · '),
+        const text = ['10초만 분석 리포트',
+            [report.deviceName, report.model].filter(Boolean).join(' · '),
             Number.isNaN(createdAt.getTime()) ? '' : date.format(createdAt), '', report.statusLabel, report.summary, '', ...details]
             .filter(value => value != null).join('\r\n');
         const url = URL.createObjectURL(new Blob(['\ufeff', text], { type: 'text/plain;charset=utf-8' }));
@@ -449,12 +486,16 @@
         const index = data.devices.findIndex(device => device.id === id);
         if (current?.type !== 'manage-devices' || index < 0) return;
         current.scrollTop = panelScroller().scrollTop;
+        const device = data.devices[index];
         data = TenData.deleteDevice(id);
         drawPanel(false);
         const rows = body.querySelectorAll('[data-device-swipe-toggle]');
         const destination = rows[Math.min(index, rows.length - 1)] || body.querySelector('.managed-device-add');
         destination?.focus({ preventScroll: true });
-        notice(data.storageIssue || '장비를 삭제했습니다.');
+        notice(data.storageIssue || '장비를 삭제했습니다.', () => {
+            data = TenData.restoreDevice(device, index);
+            refreshAfterUndo('manage-devices', '장비를 복원했습니다.');
+        });
     }
 
     function removeManagedReport(id) {
@@ -462,12 +503,22 @@
         const index = data.reports.findIndex(report => report.id === id);
         if (current?.type !== 'reports' || index < 0) return;
         current.scrollTop = body.scrollTop;
+        const report = data.reports[index];
         data = TenData.deleteReport(id);
         drawPanel(false);
         const rows = body.querySelectorAll('[data-managed-report-list] [data-swipe-front]');
         const destination = rows[Math.min(index, rows.length - 1)] || sheet;
         destination.focus({ preventScroll: true });
-        notice(data.storageIssue || '리포트를 삭제했습니다.');
+        notice(data.storageIssue || '리포트를 삭제했습니다.', () => {
+            data = TenData.restoreReport(report, index);
+            refreshAfterUndo('reports', '리포트를 복원했습니다.');
+        });
+    }
+
+    function refreshAfterUndo(type, message) {
+        updateTab();
+        if (panels.at(-1)?.type === type) drawPanel();
+        notice(data.storageIssue || message);
     }
 
     function removeManagedDeveloper(id) {
@@ -495,11 +546,18 @@
             } else if (form.dataset.form === 'device') {
                 const image = form.querySelector('[data-device-photo-preview]').getAttribute('src') || '';
                 if (form.elements.image.files.length && !image) return;
+                const fromManagement = panels.at(-2)?.type === 'manage-devices';
                 data = TenData.saveDevice({ name: fields.name, details: fields.details, image });
-                back();
-                if (panels.at(-1)?.type === 'manage-devices') {
+                const added = data.devices.at(-1);
+                if (fromManagement) {
+                    back();
                     const scroller = panelScroller();
                     scroller.scrollTop = scroller.scrollHeight;
+                } else {
+                    closePanels();
+                    changeTab('inventory', nav.querySelector('[data-tab="inventory"]'));
+                    DemoInventory.focusDevice(added.id);
+                    inventory.querySelector('[tabindex="0"]')?.focus({ preventScroll: true });
                 }
                 notice(data.storageIssue || '장비를 추가했습니다.');
             } else if (form.dataset.form === 'developer') {
@@ -528,10 +586,13 @@
                     stopDemo();
                     scanStatus.textContent = '점검을 취소했어요.';
                 } else {
-                    beginDemo(TenData.homeDemoDevice(), true);
+                    homeInspection();
                 }
                 break;
             case 'device-story': openDeviceStory(id, trigger); break;
+            case 'inspect-device': startHomeScan(activeDevice(id)); break;
+            case 'start-home-scan': homeInspection(); break;
+            case 'getting-started': panel('getting-started'); break;
             case 'add-device': panel('device-form'); break;
             case 'edit-profile': panel('profile'); break;
             case 'manage-reports': panel('reports'); break;
@@ -546,7 +607,7 @@
             case 'remove-device': removeManagedDevice(id); break;
             case 'remove-report': removeManagedReport(id); break;
             case 'run-demo': beginDemo(activeDevice(id)); break;
-            case 'remeasure': remeasure(id); break;
+            case 'remeasure': startHomeScan(activeDevice(id)); break;
             case 'copy-tag-link': void copyTag(id); break;
             case 'download-report': download(id); break;
             case 'close-sheet': closePanels(); break;

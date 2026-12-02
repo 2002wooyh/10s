@@ -10,31 +10,25 @@
     <link rel="manifest" href="manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <!-- Google Fonts: Inter & Outfit -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@500;700&family=Noto+Sans+KR:wght@700;900&family=Black+Han+Sans&family=Gowun+Batang:wght@400;700&display=swap"
         rel="stylesheet">
-    <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Open Graph / Link Preview -->
     <meta property="og:title" content="10초만 - 설비 이상 징후 탐지 앱">
     <meta property="og:description" content="설비 가동음을 10초간 측정해 정상 기준과 비교합니다.">
 
-    <!-- Main CSS -->
     <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body>
 
     <div id="app-container">
-        <!-- Splash Screen -->
         <section id="view-splash" class="view active">
             <div class="splash-content">
                 <div class="logo-container">
                     <img src="assets/icon-512.png" alt="" width="80" height="80" style="margin-bottom: 20px;">
-                    <!-- Master Logo -->
                     <img src="assets/logo_master.svg" alt="10초만 Logo"
                         style="height: 70px; display: block; margin: 0 auto;">
                 </div>
@@ -42,11 +36,9 @@
             </div>
         </section>
 
-        <!-- Onboarding -->
         <section id="view-onboarding" class="view">
             <div class="onboarding-step">
                 <div class="anim-container" id="onboarding-anim">
-                    <!-- Dynamic Icon Animation will go here -->
                     <i class="fa-solid fa-mobile-screen-button bounce"></i>
                 </div>
                 <h2>Easy Check</h2>
@@ -55,7 +47,6 @@
             </div>
         </section>
 
-        <!-- Main Hub (Home) -->
         <section id="view-home" class="view">
             <header class="app-header">
                 <img src="assets/logo_master.svg" alt="10초만 Logo" style="height: 50px; border: none;">
@@ -118,9 +109,7 @@
             </main>
         </section>
 
-        <!-- Measurement -->
         <section id="view-measurement" class="view">
-            <!-- Invisible Header for Spacing Alignment -->
             <header class="app-header" style="opacity: 0; pointer-events: none;">
                 <img src="assets/logo_master.svg" alt="10초만 Logo" style="height: 50px; border: none;">
             </header>
@@ -128,16 +117,13 @@
             <main style="display: flex; flex-direction: column; justify-content: center; width: 100%; flex: 1;">
                 <div class="measurement-content"
                     style="width: 100%; flex: 1; display: flex; flex-direction: column; justify-content: center;">
-                    <!-- Ripple Animation Reused -->
                     <div class="nfc-scan-area recording-panel">
                         <div class="nfc-wrapper">
-                            <!-- Progress Ring SVG -->
                             <svg class="progress-ring" width="240" height="240">
                                 <circle class="progress-ring__circle" stroke="#ffffff" stroke-width="8"
                                     fill="transparent" r="110" cx="120" cy="120" />
                             </svg>
 
-                            <!-- More active waves for measurement -->
                             <div class="wave" style="animation-duration: 2s; background: rgba(255, 255, 255, 0.2);">
                             </div>
                             <div class="wave"
@@ -151,7 +137,6 @@
                                 style="background: white; color: #00c6ff; box-shadow: 0 0 30px rgba(255,255,255,0.3);">
                                 <img src="assets/icon_bars.svg" alt="Scan Icon"
                                     style="width: 140px; height: 140px; filter: invert(39%) sepia(93%) saturate(1914%) hue-rotate(198deg) brightness(102%) contrast(106%);">
-                                <!-- Filter to match blue #00c6ff roughly -->
                             </div>
                         </div>
 
@@ -165,7 +150,6 @@
             </main>
         </section>
 
-        <!-- Diagnosis Result -->
         <section id="view-result" class="view">
             <div class="result-header">
                 <button class="btn-back" aria-label="홈으로" onclick="app.router.navigate('home')"><i
@@ -173,19 +157,15 @@
                 <h2>측정 결과</h2>
             </div>
             <div class="result-content" id="result-content">
-                <!-- Dynamic Content: Safe or Danger -->
             </div>
         </section>
 
-        <!-- Management -->
         <section id="view-management" class="view">
             <header class="app-header">
-                <!-- Back button removed -->
                 <h2>내 장비 현황</h2>
             </header>
             <main class="management-main">
                 <div class="equipment-grid">
-                    <!-- Card 1 -->
                     <div class="equip-card" data-equipment="dn2100" onclick="app.views.report.show('dn2100')">
                         <div class="equip-img-wrapper">
                             <img src="assets/equipment/DN Solutions Lynx 2100.png" alt="DN Solutions Lynx 2100">
@@ -197,7 +177,6 @@
                         </div>
                     </div>
 
-                    <!-- Card 2 -->
                     <div class="equip-card" data-equipment="kf5600" onclick="app.views.report.show('kf5600')">
                         <div class="equip-img-wrapper">
                             <img src="assets/equipment/현대위아 KF5600 II.png" alt="Hyundai WIA KF5600 II">
@@ -209,7 +188,6 @@
                         </div>
                     </div>
 
-                    <!-- Card 3 -->
                     <div class="equip-card" data-equipment="ys080" onclick="app.views.report.show('ys080')">
                         <div class="equip-img-wrapper">
                             <img src="assets/equipment/ys080-thumb.png" alt="Hyundai Robotics YS080">
@@ -221,7 +199,6 @@
                         </div>
                     </div>
 
-                    <!-- Card 4 -->
                     <div class="equip-card" data-equipment="as50" onclick="app.views.report.show('as50')">
                         <div class="equip-img-wrapper">
                             <img src="assets/equipment/경원기계 AS-50.png" alt="Kyungwon Machinery AS-50">
@@ -236,14 +213,12 @@
 
             </main>
 
-            <!-- Draggable Bottom Sheet -->
             <div class="bottom-sheet" id="equipment-sheet">
                 <div class="sheet-handle-wrapper">
                     <div class="sheet-handle"></div>
                 </div>
 
                 <div class="sheet-content">
-                    <!-- Page 1: Main Dashboard -->
                     <div class="sheet-section-main">
                         <div class="sheet-top-section">
                             <span class="sheet-sub-title"
@@ -251,7 +226,6 @@
                         </div>
 
                         <div class="dashboard-container">
-                            <!-- Chart Section -->
                             <div class="chart-section">
                                 <div class="donut-chart-wrapper">
                                     <div class="donut-chart" id="efficiency-chart"></div>
@@ -261,7 +235,6 @@
                                 </div>
                             </div>
 
-                            <!-- Stats Grid -->
                             <div class="stats-summary-grid">
                                 <div class="stat-box">
                                     <span class="stat-label">기준과 유사</span>
@@ -279,18 +252,15 @@
                         </div>
 
 
-                        <!-- Scroll Hint (Optional, gives user clue) -->
                         <div class="scroll-hint">
                             <i class="fa-solid fa-chevron-down"></i>
                         </div>
                     </div>
 
-                    <!-- Page 2: Detailed List -->
                     <div class="sheet-section-details">
                         <div class="list-section">
                             <h3 class="list-section-title">장비별 상세 현황</h3>
                             <div class="equipment-list-clean" id="sheet-equipment-list">
-                                <!-- Injected via JS -->
                             </div>
                         </div>
                     </div>
@@ -298,7 +268,6 @@
             </div>
         </section>
 
-        <!-- Equipment Report (New) -->
         <section id="view-report" class="view">
             <header class="app-header">
                 <button class="btn-back" aria-label="장비 현황으로" onclick="app.router.navigate('management')">
@@ -307,11 +276,9 @@
                 <h2>설비 점검 이력</h2>
             </header>
             <main class="report-main" id="report-content">
-                <!-- Content injected by JS -->
             </main>
         </section>
 
-        <!-- Global Bottom Navigation -->
         <nav class="bottom-nav">
             <button class="active" aria-label="홈" data-target="home" onclick="app.router.navigate('home')"><i
                     class="fa-solid fa-house"></i></button>

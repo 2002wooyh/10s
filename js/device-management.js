@@ -12,6 +12,7 @@
         function setExpanded(row, expanded) {
             row.classList.toggle('is-open', expanded);
             row.querySelector('[data-swipe-front]').setAttribute('aria-expanded', String(expanded));
+            row.querySelector('[data-swipe-options]')?.setAttribute('aria-expanded', String(expanded));
             row.querySelectorAll(actionSelector).forEach(action => { action.inert = !expanded; });
         }
 
@@ -91,6 +92,12 @@
                 suppressClick = false;
                 event.preventDefault();
                 event.stopPropagation();
+                return;
+            }
+            const optionsButton = event.target.closest('[data-swipe-options]');
+            if (optionsButton) {
+                const row = optionsButton.closest('[data-swipe-row]');
+                reveal(row === openRow ? null : row);
                 return;
             }
             const front = event.target.closest('[data-swipe-front]');

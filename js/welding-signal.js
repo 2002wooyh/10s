@@ -1,7 +1,4 @@
 // Offline analysis of the first 10 seconds of the welding recording.
-// The same stereo PCM WAV is used for playback and analysis. Waveform
-// uses 25 ms min/max buckets on the channel mean. Spectrum uses the
-// strongest bin per 10 Hz after a full-clip Hann-windowed FFT.
 globalThis.WeldingSignal = Object.freeze({
     "assetUrl": "assets/welding-demo-10s.wav",
     "title": "용접 시연 녹음",

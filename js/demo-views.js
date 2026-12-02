@@ -37,7 +37,7 @@
             ${item.details ? `<p class="device-notes">${escape(item.details)}</p>` : ''}
             <div class="device-actions">
                 <button class="btn-primary" type="button" data-action="run-demo" data-id="${escape(id)}">
-                    ${icon('waveform', 20)} 점검 시작
+                    ${icon('waveform', 20)} 가동음 점검
                 </button>
                 <button class="btn-secondary" type="button" data-action="copy-tag-link" data-id="${escape(id)}">
                     ${icon('link', 19)} NFC 링크 복사
@@ -46,28 +46,34 @@
         </div>`;
     }
 
-    function settings({ nickname }) {
+    function settings({ nickname, devices, reports }) {
         const initial = profileInitial(nickname);
         const rows = [
-            { action: 'edit-profile', symbol: 'user', title: '프로필 설정' },
-            { action: 'manage-reports', symbol: 'reports', title: '리포트 관리' },
-            { action: 'manage-devices', symbol: 'devices', title: '보유장비 관리' },
+            { action: 'manage-reports', symbol: 'reports', title: '리포트 관리', count: `${reports.length}건` },
+            { action: 'manage-devices', symbol: 'devices', title: '보유 장비 관리', count: `${devices.length}대` }
+        ];
+        const helpRows = [
+            { action: 'getting-started', symbol: 'info', title: '점검 시작 가이드' },
             { action: 'manage-developers', symbol: 'code', title: '개발자 정보' }
         ];
+        const settingsRows = (heading, items) => `<section class="settings-group"><h2>${heading}</h2>
+            <ul class="settings-list">${items.map(row => `<li>
+            <button class="settings-row" type="button" data-action="${row.action}">
+                <span class="settings-icon" aria-hidden="true">${icon(row.symbol, 21)}</span>
+                <span class="settings-copy"><strong>${row.title}</strong></span>
+                ${row.count ? `<span class="settings-count">${row.count}</span>` : ''}
+                <span class="row-chevron" aria-hidden="true">${icon('chevron', 18)}</span>
+            </button>
+        </li>`).join('')}</ul></section>`;
         return `<section class="settings-content" aria-labelledby="settings-title">
             <h1 id="settings-title" class="settings-title">설정</h1>
             <button class="profile-card" type="button" data-action="edit-profile" aria-label="${escape(nickname)} 프로필 편집">
                 <span class="settings-icon profile-avatar" aria-hidden="true">${initial ? escape(initial) : icon('user', 25)}</span>
-                <span class="settings-copy"><strong>${escape(nickname)}</strong></span>
+                <span class="settings-copy"><strong>${escape(nickname)}</strong><small class="device-meta">프로필 설정</small></span>
                 <span class="row-chevron" aria-hidden="true">${icon('chevron', 18)}</span>
             </button>
-            <ul class="settings-list">${rows.map(row => `<li>
-                <button class="settings-row" type="button" data-action="${row.action}">
-                    <span class="settings-icon" aria-hidden="true">${icon(row.symbol, 21)}</span>
-                    <span class="settings-copy"><strong>${row.title}</strong></span>
-                    <span class="row-chevron" aria-hidden="true">${icon('chevron', 18)}</span>
-                </button>
-            </li>`).join('')}</ul>
+            ${settingsRows('기록과 장비', rows)}
+            ${settingsRows('사용 안내', helpRows)}
         </section>`;
     }
 
@@ -97,12 +103,14 @@
             </button>
             <button class="managed-device-delete" type="button" data-swipe-delete data-action="${report ? 'remove-report' : 'remove-device'}"
                 data-id="${rowId}" aria-label="${label} ${report ? '리포트' : '장비'} 삭제" inert>삭제</button>
+            <button class="managed-row-options" type="button" data-swipe-options
+                aria-label="${label} ${report ? '리포트' : '장비'} 관리 옵션" aria-expanded="false">${icon('more', 20)}</button>
         </li>`;
     }
 
     function reports({ reports, devices }) {
         if (!reports.length) {
-            return emptyState('저장된 리포트가 없어요', '점검이 끝나면 AI 분석 리포트를 여기에서 확인할 수 있어요.');
+            return emptyState('저장된 리포트가 없어요', '내 장비에서 진행한 점검 리포트를 여기에서 확인할 수 있어요.');
         }
         const registered = new Map(devices.map(device => [device.id, device]));
         const homeDevice = global.TenData.homeDemoDevice();
@@ -158,14 +166,15 @@
 
     function deviceForm() {
         return `<form class="form-stack managed-device-form" data-form="device">
+            <label class="field"><span>장비 이름</span><input name="name" maxlength="60" placeholder="장비 이름을 입력하세요" required></label>
+            <label class="field"><span>상세 정보 <small>선택</small></span><textarea name="details" maxlength="600" rows="3" placeholder="장비 위치나 관리 번호를 입력하세요"></textarea></label>
             <label class="device-photo-picker">
                 <input class="visually-hidden" name="image" type="file" accept="image/*" aria-label="장비 사진">
-                <span class="device-photo-prompt" data-device-photo-prompt>${icon('photo', 25)}<span>사진 추가</span></span>
+                <span class="device-photo-prompt" data-device-photo-prompt>${icon('photo', 25)}<span>장비 사진 추가 <small>선택</small></span></span>
                 <img class="device-photo-preview" data-device-photo-preview alt="선택한 장비 사진" hidden>
             </label>
-            <label class="field"><span>이름</span><input name="name" maxlength="60" placeholder="예: CNC 선반 01" required></label>
-            <label class="field"><span>상세</span><textarea name="details" maxlength="600" rows="4" placeholder="장비에 대해 기록해 둘 내용을 적어 주세요."></textarea></label>
-            <button class="btn-primary" type="submit">장비 추가</button>
+            <button class="form-photo-remove" type="button" data-remove-photo hidden>사진 제거</button>
+            <button class="btn-primary form-submit" type="submit">장비 추가</button>
         </form>`;
     }
 

@@ -2,11 +2,8 @@
     'use strict';
 
     const storageKey = '10seconds:demo:v1';
-    const catalogAddedVersion = 2;
-    const catalogAssetsVersion = 3;
     const catalogVersion = 4;
     const cmtCatalogId = 'fronius-tps-400i';
-    const previousCmtModel = 'Fronius TPS 400i · CMT 패키지 적용 시';
     const defaultNickname = '아뇨아뇨아뇨아뇨';
     const previousDefaultNickname = '현장 담당자';
     const defaultPoint = '설비 외부 지정 위치';
@@ -60,7 +57,6 @@
             model: 'LISSMAC SBM-L G1S2 EVO', image: 'assets/equipment/card-lissmac-sbm-l-g1s2-evo.png' }
     ];
 
-    const catalogOrder = new Map(catalogEntries.map((entry, index) => [entry.id, index]));
     const sampleDevices = [
         ...catalogEntries.map(entry => ({
             category: entry.name, point: defaultPoint, rpm: null, seeded: true,
@@ -69,9 +65,7 @@
         ...legacyDevices.filter(device => !catalogEntries.some(entry => entry.id === device.id))
     ];
     const sampleById = new Map(sampleDevices.map(device => [device.id, device]));
-    const newCatalogDevices = sampleDevices.filter(device => !legacyById.has(device.id));
 
-    // These case profiles describe fabricated training signals, not equipment specifications.
     const profiles = {
         dn2100: {
             status: 'stable', phase: 1.6, main: 30,
@@ -210,7 +204,6 @@
 
     function reportForDisplay(report) {
         if (report.recording === 'welding-demo') return { ...report, ...weldingReportCopy };
-        // Keep previously saved readings intact; update only their display copy.
         return {
             ...report,
             summary: report.summary.replace('예시 패턴', '패턴')
@@ -227,14 +220,13 @@
     }
 
     function initialState() {
+        const devices = structuredClone(sampleDevices);
         const now = Date.now();
-        const reports = [
-            createReport(sampleById.get('dn2100'), new Date(now - 2 * 3600000).toISOString(), 'sample-dn2100'),
-            createReport(sampleById.get('kf5600'), new Date(now - 26 * 3600000).toISOString(), 'sample-kf5600'),
-            createReport(sampleById.get('as50'), new Date(now - 51 * 3600000).toISOString(), 'sample-as50')
-        ];
+        const recentChecks = [[cmtCatalogId, 2], ['dn2100', 25], ['kf5600', 48], ['as50', 74]];
+        const reports = recentChecks.map(([deviceId, hoursAgo]) =>
+            createReport(sampleById.get(deviceId), new Date(now - hoursAgo * 3600000).toISOString(), 'initial-' + deviceId));
         return {
-            catalogVersion, nickname: defaultNickname, devices: structuredClone(sampleDevices), reports,
+            catalogVersion, nickname: defaultNickname, nicknameCustomized: false, devices, reports,
             developers: structuredClone(initialDevelopers)
         };
     }
@@ -271,59 +263,12 @@
             .every(key => Array.isArray(report[key]));
     }
 
-    function normalizedIdentity(value) {
-        return value.normalize('NFKC').trim().replace(/\s+/gu, ' ').toLowerCase();
-    }
-
-    function matchesCatalogIdentity(device, sample) {
-        const model = normalizedIdentity(device.model.split('·')[0]);
-        if (!model) return normalizedIdentity(device.name) === normalizedIdentity(sample.name);
-        return model === normalizedIdentity(sample.model.split('·')[0]);
-    }
-
     function bundledImage(device) {
         if (!device.seeded) return '';
         const sample = sampleById.get(device.id);
         if (sample?.model === device.model) return sample.image;
         const legacy = legacyById.get(device.id);
         return legacy?.model === device.model ? legacy.image : '';
-    }
-
-    function mergeCatalog(devices) {
-        const customDevices = devices.filter(device => !device.seeded);
-        const merged = devices.map(device => {
-            const sample = sampleById.get(device.id);
-            const legacy = legacyById.get(device.id);
-            if (!device.seeded || !sample?.details || device.model !== legacy?.model ||
-                customDevices.some(custom => matchesCatalogIdentity(custom, sample))) return device;
-            return {
-                ...device,
-                name: device.name === legacy.name ? sample.name : device.name,
-                model: sample.model,
-                details: device.details || sample.details
-            };
-        });
-        return [...merged, ...newCatalogDevices.filter(sample => !merged.some(device =>
-            device.id === sample.id || matchesCatalogIdentity(device, sample)))];
-    }
-
-    function shortenCmtModel(record, deviceId) {
-        if (deviceId !== cmtCatalogId || record.model !== previousCmtModel) return record;
-        return { ...record, model: sampleById.get(cmtCatalogId).model };
-    }
-
-    function migrateCatalog(devices, previousVersion) {
-        const merged = previousVersion < catalogAddedVersion ? mergeCatalog(devices) : devices;
-        const renamed = merged.map(device => device.seeded ? shortenCmtModel(device, device.id) : device);
-        if (previousVersion >= catalogAssetsVersion) return renamed;
-        const priority = device => (device.seeded ? catalogOrder.get(device.id) : undefined) ?? catalogEntries.length;
-        return renamed.sort((a, b) => priority(a) - priority(b)).map(device => {
-            const sample = sampleById.get(device.id);
-            if (device.seeded && catalogOrder.has(device.id) && sample.model === device.model && !isDevicePhoto(device.image)) {
-                return { ...device, image: sample.image };
-            }
-            return device;
-        });
     }
 
     function load() {
@@ -338,8 +283,6 @@
                 !Array.isArray(state.reports) || !state.reports.every(isReport)) {
                 throw new Error('Invalid demo data');
             }
-            const previousVersion = Number.isInteger(state.catalogVersion) ? state.catalogVersion : 0;
-            const needsMigration = previousVersion < catalogVersion;
             const useDefaultNickname = !state.nickname.trim() ||
                 (state.nickname === previousDefaultNickname && state.nicknameCustomized !== true);
             const nickname = useDefaultNickname ? defaultNickname : state.nickname;
@@ -348,14 +291,13 @@
                 Array.isArray(state.developers) ? state.developers.filter(developer =>
                     developer && ['id', 'name', 'role', 'image'].every(key => typeof developer[key] === 'string'))
                     .map(developer => developer.image && !isDevicePhoto(developer.image) ? { ...developer, image: '' } : developer) : [];
-            const devices = (needsMigration ? migrateCatalog(state.devices, previousVersion) : state.devices).map(device => ({
+            const devices = state.devices.map(device => ({
                 ...device,
                 image: device.image && !isDevicePhoto(device.image) ? bundledImage(device) : device.image,
                 details: typeof device.details === 'string' ? device.details : ''
             }));
-            if (needsMigration || useDefaultNickname || needsDevelopers) {
-                const reports = needsMigration ? state.reports.map(report => shortenCmtModel(report, report.deviceId)) : state.reports;
-                return persist({ ...state, catalogVersion, nickname, devices, reports, developers });
+            if (useDefaultNickname || needsDevelopers) {
+                return persist({ ...state, nickname, devices, developers });
             }
             return { ...state, devices, developers, storageIssue: '' };
         } catch {
@@ -438,6 +380,16 @@
         return persist({ ...state, devices: state.devices.filter(device => device.id !== id) });
     }
 
+    function restoreDevice(device, index) {
+        if (!isDevice(device)) throw new Error('복원할 장비 정보를 확인해 주세요.');
+        const state = load();
+        if (state.devices.some(current => current.id === device.id)) return state;
+        const devices = [...state.devices];
+        const position = Number.isInteger(index) ? Math.max(0, Math.min(index, devices.length)) : devices.length;
+        devices.splice(position, 0, structuredClone(device));
+        return persist({ ...state, devices });
+    }
+
     function recordReport(report) {
         if (!isReport(report)) {
             throw new Error('저장할 리포트를 확인해 주세요.');
@@ -453,10 +405,25 @@
         return persist({ ...state, reports: state.reports.filter(report => report.id !== id) });
     }
 
+    function restoreReport(report, index) {
+        if (!isReport(report)) throw new Error('복원할 리포트를 확인해 주세요.');
+        const state = load();
+        if (state.reports.some(current => current.id === report.id)) return state;
+        const reports = [...state.reports];
+        const position = Number.isInteger(index) ? Math.max(0, Math.min(index, reports.length)) : reports.length;
+        reports.splice(position, 0, structuredClone(report));
+        return persist({ ...state, reports });
+    }
+
     function homeDemoDevice() {
         return structuredClone(sampleById.get(cmtCatalogId));
     }
 
+    function sampleCatalog() {
+        return structuredClone(sampleDevices);
+    }
+
     global.TenData = { load, setNickname, saveDevice, deleteDevice, createReport, reportForDisplay, recordReport, deleteReport, homeDemoDevice,
-        saveDeveloper, deleteDeveloper, isDevicePhoto, maxDevicePhotoLength };
+        saveDeveloper, deleteDeveloper, isDevicePhoto, maxDevicePhotoLength,
+        sampleCatalog, restoreDevice, restoreReport };
 })(globalThis);

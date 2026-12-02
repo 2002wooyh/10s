@@ -119,7 +119,7 @@
     }
 
     function recordingPlayer(signal) {
-        return `<div class="weld-player">
+        return `<div class="weld-player" aria-label="10초 녹음 다시 듣기">
             <button type="button" class="weld-play" data-weld-play><span data-weld-play-icon aria-hidden="true">${icon('play', 17)}</span><span data-weld-play-text>다시 듣기</span></button>
             <div class="weld-player-track">
                 <input type="range" class="weld-seek" data-weld-seek min="0" max="${signal.durationSeconds}" step=".01" value="0" aria-label="녹음 재생 위치">
@@ -130,14 +130,12 @@
         <p class="weld-player-status" data-weld-player-status role="status" hidden></p>`;
     }
 
-    function scoreCard({ score, maxScore, scoreLabel, priorityCheck }, signal) {
-        return `<section class="weld-score" data-weld-score aria-labelledby="weld-score-title">
-            <p class="weld-score-label" id="weld-score-title">${scoreLabel}</p>
-            <p class="weld-score-value"><strong>${score}</strong><span>/ ${maxScore}점</span></p>
-            <div class="weld-score-track" aria-hidden="true" style="--score:${100 * score / maxScore}%"><i></i></div>
-            <div class="weld-score-scale" aria-hidden="true"><span>0</span><span>${maxScore / 2}</span><span>${maxScore}</span></div>
-            <div class="weld-score-summary"><h3>${priorityCheck.title}</h3><p>${priorityCheck.detail}</p></div>
-            ${recordingPlayer(signal)}
+    function scoreCard({ score, maxScore, scoreLabel, priorityCheck }) {
+        return `<section class="report-action" id="weld-summary" data-weld-score aria-labelledby="weld-action-title" tabindex="-1">
+            <div class="report-action-top"><span>먼저 확인할 것</span><div class="report-score"><span>${scoreLabel}</span><p><strong>${score}</strong><span>/ ${maxScore}</span></p></div></div>
+            <h3 id="weld-action-title">${priorityCheck.title}</h3>
+            <p>${priorityCheck.detail}</p>
+            <button class="report-primary" type="button" data-report-checks aria-controls="weld-next-checks">점검 순서 보기 ${icon('chevron', 17)}</button>
         </section>`;
     }
 
@@ -180,51 +178,62 @@
 
     function skeleton() {
         return `<div class="weld-report weld-skeleton" data-weld-skeleton role="status">
-            <span class="visually-hidden">AI 분석 리포트를 준비하고 있어요.</span>
+            <span class="visually-hidden">분석 리포트를 준비하고 있어요.</span>
             <header class="weld-identity" aria-hidden="true">
+                <div class="weld-photo"><i class="weld-shimmer weld-skeleton-photo"></i></div>
                 <div class="weld-identity-copy">
                     <i class="weld-shimmer weld-skeleton-name"></i>
                     <i class="weld-shimmer weld-skeleton-model"></i>
                     <i class="weld-shimmer weld-skeleton-date"></i>
                 </div>
-                <div class="weld-photo"><i class="weld-shimmer weld-skeleton-photo"></i></div>
             </header>
-            <section class="weld-score" aria-hidden="true">
-                <i class="weld-shimmer weld-skeleton-status"></i>
-                <i class="weld-shimmer weld-skeleton-score"></i>
-                <i class="weld-shimmer weld-skeleton-score-track"></i>
-                <i class="weld-shimmer weld-skeleton-score-scale"></i>
-                <div class="weld-score-summary">
-                    <i class="weld-shimmer weld-skeleton-heading"></i>
-                    <div class="weld-skeleton-copy"><i class="weld-shimmer"></i><i class="weld-shimmer"></i></div>
-                </div>
-                <div class="weld-player"><i class="weld-shimmer"></i><i class="weld-shimmer"></i></div>
-            </section>
-            <section class="weld-section weld-conditions" aria-hidden="true">
+            <div class="report-nav report-nav-skeleton" aria-hidden="true"><i class="weld-shimmer"></i><i class="weld-shimmer"></i><i class="weld-shimmer"></i></div>
+            <section class="report-action weld-skeleton-action" aria-hidden="true">
+                <div class="report-action-top"><i class="weld-shimmer weld-skeleton-status"></i><i class="weld-shimmer weld-skeleton-value"></i></div>
                 <i class="weld-shimmer weld-skeleton-heading"></i>
-                <div class="weld-conditions-placeholder"><i class="weld-shimmer"></i><i class="weld-shimmer"></i></div>
+                <div class="weld-skeleton-copy"><i class="weld-shimmer"></i><i class="weld-shimmer"></i></div>
+                <i class="weld-shimmer weld-skeleton-button"></i>
             </section>
+            <div class="weld-player" aria-hidden="true"><i class="weld-shimmer"></i><i class="weld-shimmer"></i></div>
+            <div class="weld-skeleton-checks" aria-hidden="true"><i class="weld-shimmer"></i><i class="weld-shimmer"></i></div>
         </div>`;
     }
 
-    function render(report, { image, canRepeat }) {
+    function render(report, { image, canRepeat, canAddDevice = false } = {}) {
         const signal = globalThis.WeldingSignal;
         const assessment = globalThis.WeldingCase;
         const createdAt = new Date(report.createdAt);
         const recordedAt = Number.isNaN(createdAt.getTime()) ? ''
             : new Intl.DateTimeFormat('ko-KR', { dateStyle: 'medium', timeStyle: 'short' }).format(createdAt);
         const equipment = image || globalThis.TenData.homeDemoDevice().image;
-        return `<article class="weld-report" data-weld-report aria-label="CMT 용접기 AI 분석 리포트">
+        return `<article class="weld-report" data-weld-report aria-label="CMT 용접기 분석 리포트">
             <header class="weld-identity">
+                <div class="weld-photo"><img class="weld-equipment-photo" src="${escape(equipment)}" alt="" width="768" height="768"></div>
                 <div class="weld-identity-copy">
                     <h2>${escape(report.deviceName)}</h2>
                     <p class="weld-model">${escape(report.model)}</p>
-                    ${recordedAt ? `<p class="weld-date">분석 일시 · ${escape(recordedAt)}</p>` : ''}
+                    ${recordedAt ? `<p class="weld-date">${escape(recordedAt)}</p>` : ''}
                 </div>
-                <div class="weld-photo"><img class="weld-equipment-photo" src="${escape(equipment)}" alt="" width="768" height="768"></div>
             </header>
-            ${scoreCard(assessment, signal)}
-            ${conditionPanel(assessment.conditions)}
+            <nav class="report-nav" aria-label="리포트 바로가기">
+                <button type="button" data-report-jump="summary" aria-current="location">요약</button>
+                <button type="button" data-report-jump="evidence">분석 근거</button>
+                <button type="button" data-report-jump="questions">AI 질문</button>
+            </nav>
+            ${scoreCard(assessment)}
+            ${recordingPlayer(signal)}
+            <details class="report-checks" id="weld-next-checks">
+                <summary><span>점검 순서<small>유량계 → 용접선 → 같은 조건으로 비교</small></span>${icon('chevron', 20)}</summary>
+                <ol>${[
+                    ['유량계 값 대조', '작업에 정해진 기준과 유량계의 현재 표시값을 비교해요.'],
+                    ['용접선과 주변 확인', '작은 금속 방울 자국이나 반복해서 솟은 부분이 있는지 살펴봐요.'],
+                    ['같은 조건으로 비교', '설정과 측정 위치를 맞춘 뒤 다시 소리를 비교해요.']
+                ].map(([name, copy], index) => `<li><span class="report-step" aria-hidden="true">${index + 1}</span><div><strong>${name}</strong><p>${copy}</p></div></li>`).join('')}</ol>
+            </details>
+            <details class="report-evidence" id="weld-evidence">
+                <summary><span>분석 근거<small>용접 조건 · 녹음 파형 · FFT</small></span>${icon('chevron', 20)}</summary>
+                <div class="report-evidence-content">
+                ${conditionPanel(assessment.conditions)}
             <section class="weld-section weld-chart-panel" data-weld-waveform aria-labelledby="weld-waveform-title">
                 <h3 id="weld-waveform-title">녹음 파형</h3>
                 <p>10초 동안 소리가 언제 커지고 작아졌는지 보여줘요.</p>
@@ -250,14 +259,13 @@
                 <header><h3 id="weld-findings-title">가동음에서 살펴본 변화</h3></header>
                 ${findings(signal, assessment).map(findingCard).join('')}
             </section>
-            <section class="weld-next">
-                <h3>다음 점검은 이렇게 해보세요</h3>
-                <ul>${nextChecks(assessment).map(([name, copy]) => `<li><strong>${name}</strong><p>${copy}</p></li>`).join('')}</ul>
-            </section>
+                </div>
+            </details>
             <div class="weld-actions">
                 ${canRepeat ? `<button class="btn-secondary" type="button" data-action="remeasure" data-id="${escape(report.deviceId)}">다시 측정</button>` : ''}
                 <button class="btn-secondary" type="button" data-action="download-report" data-id="${escape(report.id)}">리포트 저장</button>
             </div>
+            ${canAddDevice ? '<button class="report-primary report-register" type="button" data-action="add-device">내 장비 등록</button>' : ''}
             ${globalThis.ReportChat.questions({ id: 'weld-questions-title', questions: [
                 '종합 점수는 어떤 의미인가요?', '가스 유량은 어떻게 확인해요?'
             ] })}
@@ -276,6 +284,30 @@
         const signal = globalThis.WeldingSignal;
         const events = new AbortController();
         const options = { signal: events.signal };
+
+        function goToSection(section) {
+            const target = section === 'summary' ? host.querySelector('#weld-summary')
+                : section === 'evidence' ? host.querySelector('#weld-evidence')
+                : section === 'checks' ? host.querySelector('#weld-next-checks')
+                : host.querySelector('[data-report-chat-questions]');
+            if (target.matches('details')) target.open = true;
+            const focus = target.matches('details') ? target.querySelector('summary')
+                : section === 'questions' ? target.querySelector('input') : target;
+            focus.focus({ preventScroll: true });
+            (section === 'questions' ? focus : target).scrollIntoView({
+                behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+                block: section === 'questions' ? 'center' : 'start'
+            });
+            host.querySelectorAll('[data-report-jump]').forEach(button => {
+                if (button.dataset.reportJump === section) button.setAttribute('aria-current', 'location');
+                else button.removeAttribute('aria-current');
+            });
+        }
+        host.addEventListener('click', event => {
+            const jump = event.target.closest('[data-report-jump]');
+            if (jump) goToSection(jump.dataset.reportJump);
+            else if (event.target.closest('[data-report-checks]')) goToSection('checks');
+        }, options);
 
         function updateAudio() {
             const duration = Number.isFinite(audio.duration) ? audio.duration : signal.durationSeconds;
@@ -328,11 +360,12 @@
         const signal = globalThis.WeldingSignal;
         const assessment = globalThis.WeldingCase;
         return [
-            `${assessment.scoreLabel} ${assessment.score}/${assessment.maxScore}점`, assessment.priorityCheck.title, assessment.priorityCheck.detail,
+            assessment.priorityCheck.title, assessment.priorityCheck.detail,
+            `${assessment.scoreLabel} ${assessment.score}/${assessment.maxScore}점`,
             '', '용접 조건 (추정)',
             ...assessment.conditions.map(condition => `${condition.label} · ${conditionValue(condition)} ${condition.unit} · ${condition.status}`),
             '',
-            `용접 녹음 · ${signal.durationSeconds.toFixed(1)}초 · 샘플링 주파수 ${number.format(signal.sampleRate)} Hz`,
+            `용접 녹음 · ${signal.durationSeconds.toFixed(1)}초 · 표본화 주파수 ${number.format(signal.sampleRate)} Hz`,
             `FFT의 가장 큰 주파수 성분 · ${number.format(signal.fft.peakHz)} Hz · ${signal.fft.peakDbFS} dBFS`,
             ...findings(signal, assessment).flatMap(item => [
                 '', item.name, item.heading, item.metric, item.copy,

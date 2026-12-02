@@ -12,6 +12,9 @@
     let root = null;
     let state = null;
     let selectedId = null;
+    let visibleDevices = [];
+    let query = '';
+    let searchOpened = false;
     let deck = null;
     let cards = [];
     let scrollFrame = 0;
@@ -39,8 +42,8 @@
     }
 
     function statusChip(report) {
-        const status = report ? reportStatus(report) : 'stable';
-        return `<span class="inventory-status ${status}">${escape(report?.statusLabel || '정상')}</span>`;
+        const status = report ? reportStatus(report) : 'pending';
+        return `<span class="inventory-status ${status}">${escape(report?.statusLabel || '미점검')}</span>`;
     }
 
     function displayDate(value, formatter = formatDate) {
@@ -77,38 +80,51 @@
     }
 
     function card(device, index, report) {
-        const clone = state.devices.length > 1 && (index < state.devices.length || index >= 2 * state.devices.length);
-        const title = device.model || device.name;
+        const clone = visibleDevices.length > 1 && (index < visibleDevices.length || index >= 2 * visibleDevices.length);
+        const subtitle = device.model || (device.category !== device.name ? device.category : '');
         return `<li class="inventory-card" data-device-id="${escape(device.id)}"${clone ? ' aria-hidden="true"' : ''}>
             <button type="button" class="inventory-card-button" data-action="device-story" data-id="${escape(device.id)}" tabindex="-1"
-                aria-label="${escape(title)} 상세 보기">
+                aria-label="${escape(device.name)}${subtitle ? ' · ' + escape(subtitle) : ''} 상세 보기">
                 <span class="inventory-card-image">${image(device)}${statusChip(report)}</span>
-                <span class="inventory-card-caption"><strong>${escape(title)}</strong>
-                    ${device.category && device.category !== title ? `<span>${escape(device.category)}</span>` : ''}${icon('chevron', 18)}</span>
+                <span class="inventory-card-caption"><strong>${escape(device.name)}</strong>
+                    ${subtitle ? `<span>${escape(subtitle)}</span>` : ''}${icon('chevron', 21)}</span>
             </button></li>`;
     }
 
     function ownership() {
-        if (!state.devices.length) return empty('등록한 장비가 없어요', '장비를 추가하면 이 화면에서 확인할 수 있어요.',
-            '<button class="btn-primary" type="button" data-action="add-device">장비 추가</button>');
+        const registration = `<div class="inventory-card-actions"><button class="inventory-register-button" type="button" data-action="add-device">${icon('plus', 19)}장비 등록</button></div>`;
+        if (!state.devices.length) {
+            visibleDevices = [];
+            return `<div class="inventory-catalog">${empty('등록한 장비가 없어요', '장비를 등록해 점검 기록을 한곳에서 관리해 보세요.')}${registration}</div>`;
+        }
+        const normalized = query.normalize('NFKC').toLocaleLowerCase('ko-KR').trim();
+        visibleDevices = state.devices.filter(device => [device.name, device.model, device.category].join(' ')
+            .normalize('NFKC').toLocaleLowerCase('ko-KR').includes(normalized));
+        if (!visibleDevices.length) return `<div class="inventory-catalog">${empty('검색한 장비가 없어요', '장비 이름이나 모델명을 다시 확인해 보세요.',
+            '<button class="inventory-text-button" type="button" data-inventory-clear>검색 지우기</button>')}${registration}</div>`;
         const reports = histories(state);
-        const many = state.devices.length > 1;
-        const devices = many ? [...state.devices, ...state.devices, ...state.devices] : state.devices;
-        return `<div class="inventory-deck" aria-label="보유 장비 카드">
+        const many = visibleDevices.length > 1;
+        const devices = many ? [...visibleDevices, ...visibleDevices, ...visibleDevices] : visibleDevices;
+        return `<div class="inventory-catalog">
+            <div class="inventory-deck" aria-label="보유 장비 카드">
             <div class="inventory-deck-scroll" ${many ? 'tabindex="0" aria-keyshortcuts="ArrowLeft ArrowRight Enter"' : ''} aria-label="가로로 넘겨 장비 선택">
                 <ul class="inventory-card-track">${devices.map((device, index) =>
-                    card(device, index, reports.get(device.id).find(report => sameModel(report, device)))).join('')}</ul>
+                    card(device, index, reports.get(device.id)?.find(report => sameModel(report, device)))).join('')}</ul>
             </div>
-            ${many ? '<span id="inventory-position" class="visually-hidden" role="status"></span>' : ''}
-        </div>`;
+            ${many ? `<div class="inventory-deck-controls" aria-label="장비 카드 이동">
+                <button class="inventory-deck-arrow" type="button" data-inventory-step="-1" aria-label="이전 장비">${icon('chevron-left', 22)}</button>
+                <span class="inventory-deck-dots" aria-hidden="true">${visibleDevices.map((device, index) => `<span data-inventory-dot="${index}"></span>`).join('')}</span>
+                <button class="inventory-deck-arrow" type="button" data-inventory-step="1" aria-label="다음 장비">${icon('chevron', 22)}</button>
+            </div><span id="inventory-position" class="visually-hidden" role="status"></span>` : ''}
+        </div>${registration}</div>`;
     }
 
     function sameModel(report, device) {
-        return (report.model || '') === device.model;
+        return (report.model || '') === (device.model || '');
     }
 
     function strongestPeak(report) {
-        if (!report) return null;
+        if (!report || !Array.isArray(report.peaks)) return null;
         return report.peaks.reduce((strongest, peak) => {
             if (![peak?.hz, peak?.baseline, peak?.measured, peak?.change].every(Number.isFinite)) return strongest;
             return !strongest || Math.abs(peak.change) > Math.abs(strongest.change) ? peak : strongest;
@@ -135,7 +151,7 @@
         return reports.flatMap(report => {
             if (report.point !== latest.point || report.model !== latest.model || report.rpm !== latest.rpm ||
                 !Number.isFinite(Date.parse(report.createdAt))) return [];
-            const match = report.peaks.find(item => item?.hz === peak.hz && Number.isFinite(item.change));
+            const match = report.peaks?.find(item => item?.hz === peak.hz && Number.isFinite(item.change));
             return match ? [{ value: match.change, date: report.createdAt }] : [];
         }).slice(0, 6).reverse();
     }
@@ -168,7 +184,7 @@
     }
 
     function checksMarkup(report) {
-        if (!report || !report.nextChecks.length) return '';
+        if (!report?.nextChecks?.length) return '';
         return `<section class="inventory-story-panel inventory-checks" data-inventory-reveal>
             <div class="inventory-story-heading"><span class="inventory-row-icon">${icon('check', 20)}</span><h3>다음 점검에서 확인할 것</h3></div>
             <ol>${report.nextChecks.map(check => `<li>${escape(check)}</li>`).join('')}</ol>
@@ -210,9 +226,10 @@
                     ${subtitle ? `<p>${escape(subtitle)}</p>` : ''}${statusChip(latest)}</div>
                 <div class="inventory-hero-image" aria-hidden="true">${image(device)}</div>
             </header>
+            <button class="inventory-inspect-button" type="button" data-action="inspect-device" data-id="${escape(device.id)}">${icon('waveform', 20)}가동음 점검${icon('chevron', 18)}</button>
             <section class="inventory-summary">
                 <div class="inventory-summary-heading"><h3>최근 AI 분석 리포트</h3></div>
-                <p>${latest ? escape(latest.summary) : reports.length ? '현재 모델의 분석 기록이 아직 없어요.' : '이 장비는 아직 저장된 분석 결과가 없어요.'}</p>
+                <p>${latest ? escape(latest.summary) : reports.length ? '현재 모델의 분석 기록이 아직 없어요.' : '점검을 시작하면 장비의 가동음과 분석 결과를 확인할 수 있어요.'}</p>
                 ${peak ? evidenceMarkup(peak) : ''}
                 ${latest ? `<button class="inventory-text-button" type="button" data-action="open-report" data-id="${escape(latest.id)}">${latest.recording ? '녹음과 분석 보기' : '최근 리포트 보기'} ${icon('chevron', 16)}</button>` : ''}
             </section>
@@ -222,8 +239,8 @@
                 ${notes ? `<div class="inventory-device-note"><h4>장비 설명</h4><p>${escape(notes)}</p></div>` : ''}
             </section>
             <section class="inventory-activity" aria-label="점검 현황" data-inventory-reveal><dl>
-                <div><dt>최근 1개월 점검</dt><dd>${monthCount(currentReports)}<small>회</small></dd></div>
-                <div><dt>마지막 점검</dt><dd>${escape(latest && displayDate(latest.createdAt) || '기록 없음')}</dd></div>
+                <div><dt>최근 1개월 기록</dt><dd>${monthCount(currentReports)}<small>회</small></dd></div>
+                <div><dt>최근 기록</dt><dd>${escape(latest && displayDate(latest.createdAt) || '기록 없음')}</dd></div>
             </dl></section>
             ${trendMarkup(latest, currentReports, peak)}${checksMarkup(latest)}
             <section class="inventory-history" data-inventory-reveal><div class="inventory-section-heading"><h3>점검 기록</h3>
@@ -268,9 +285,58 @@
 
     function draw() {
         stopScroll();
-        root.innerHTML = '<header class="inventory-header"><h1>내 장비</h1></header>' +
+        if (!state.devices.length) {
+            searchOpened = false;
+            query = '';
+        }
+        root.innerHTML = `<header class="inventory-header"><div class="inventory-title-row"><h1>내 장비</h1>
+            <div class="inventory-header-actions"><button class="inventory-find-button" type="button" aria-label="${searchOpened ? '장비 검색 닫기' : '장비 검색'}" aria-expanded="${searchOpened}" aria-controls="inventory-search-field"${state.devices.length ? '' : ' disabled'}>${icon(searchOpened ? 'close' : 'search', 21)}</button></div></div>
+            <label class="inventory-search" id="inventory-search-field"${searchOpened ? '' : ' hidden'}>${icon('search', 18)}<input type="search" name="device-search"
+                placeholder="장비 이름 또는 모델 검색" aria-label="장비 이름 또는 모델 검색" autocomplete="off" value="${escape(query)}"></label></header>` +
             '<div class="inventory-content">' + ownership() + '</div>';
-        if (state.devices.length) attachDeck();
+        root.classList.toggle('is-searching', searchOpened);
+        if (visibleDevices.length) attachDeck();
+        const input = root.querySelector('input[name="device-search"]');
+        const search = root.querySelector('.inventory-search');
+        const findButton = root.querySelector('.inventory-find-button');
+        const content = root.querySelector('.inventory-content');
+        const updateResults = () => {
+            stopScroll();
+            content.innerHTML = ownership();
+            if (visibleDevices.length) attachDeck();
+        };
+        const toggleSearch = () => {
+            searchOpened = !searchOpened;
+            search.hidden = !searchOpened;
+            root.classList.toggle('is-searching', searchOpened);
+            findButton.setAttribute('aria-expanded', String(searchOpened));
+            findButton.setAttribute('aria-label', searchOpened ? '장비 검색 닫기' : '장비 검색');
+            findButton.innerHTML = icon(searchOpened ? 'close' : 'search', 21);
+            if (searchOpened) input.focus();
+            else {
+                query = '';
+                input.value = '';
+                updateResults();
+                findButton.focus();
+            }
+        };
+        findButton.addEventListener('click', toggleSearch);
+        input.addEventListener('input', () => {
+            query = input.value;
+            updateResults();
+        });
+        input.addEventListener('keydown', event => {
+            if (event.key !== 'Escape') return;
+            event.preventDefault();
+            toggleSearch();
+        });
+        content.addEventListener('click', event => {
+            if (!event.target.closest('[data-inventory-clear]')) return;
+            query = '';
+            input.value = '';
+            updateResults();
+            input.focus();
+        });
     }
 
     function cardLeft(index) {
@@ -291,6 +357,14 @@
         if (!center || center.classList.contains('is-centered')) return;
         deck.querySelector('.is-centered')?.classList.remove('is-centered');
         center.classList.add('is-centered');
+        updateContext(nearestCard());
+    }
+
+    function updateContext(index) {
+        const position = index % visibleDevices.length;
+        root.querySelectorAll('[data-inventory-dot]').forEach(dot => {
+            dot.classList.toggle('is-current', Number(dot.dataset.inventoryDot) === position);
+        });
     }
 
     function moveTo(index, animate = false) {
@@ -300,7 +374,7 @@
     }
 
     function canonicalIndex(index) {
-        const count = state.devices.length;
+        const count = visibleDevices.length;
         return count > 1 ? count + (index % count) : index;
     }
 
@@ -314,25 +388,26 @@
             if (restoreFocus) button.focus({ preventScroll: true });
         }
         selectedId = button.dataset.id;
+        updateContext(index);
         const position = root.querySelector('#inventory-position');
-        const device = state.devices[index % state.devices.length];
+        const device = visibleDevices[index % visibleDevices.length];
         if (position) {
-            const announcement = device.name + ', ' + state.devices.length + '대 중 ' +
-                ((index % state.devices.length) + 1) + '번째';
+            const announcement = device.name + ', ' + visibleDevices.length + '대 중 ' +
+                ((index % visibleDevices.length) + 1) + '번째';
             if (position.textContent !== announcement) position.textContent = announcement;
         }
         return button;
     }
 
     function centerSelection() {
-        const index = Math.max(0, state.devices.findIndex(device => device.id === selectedId));
+        const index = Math.max(0, visibleDevices.findIndex(device => device.id === selectedId));
         const chosen = canonicalIndex(index);
         moveTo(chosen);
         selectCard(chosen, true);
     }
 
     function settle() {
-        if (!deck?.clientWidth || root.hidden || drag || state.devices.length < 2) return;
+        if (!deck?.clientWidth || root.hidden || drag || visibleDevices.length < 2) return;
         if (navigationIndex !== null && Math.abs(deck.scrollLeft - cardLeft(navigationIndex)) > 3) return;
         navigationIndex = null;
         const index = nearestCard();
@@ -364,7 +439,7 @@
 
     function startDrag(event) {
         suppressPointerClick = false;
-        if (event.pointerType !== 'mouse' || event.button !== 0 || state.devices.length < 2) return;
+        if (event.pointerType !== 'mouse' || event.button !== 0 || visibleDevices.length < 2) return;
         navigationIndex = null;
         drag = { id: event.pointerId, x: event.clientX, start: deck.scrollLeft, moved: false };
     }
@@ -416,6 +491,9 @@
         deck = root.querySelector('.inventory-deck-scroll');
         cards = [...deck.querySelectorAll('.inventory-card')];
         centerSelection();
+        root.querySelectorAll('[data-inventory-step]').forEach(button => {
+            button.addEventListener('click', () => step(Number(button.dataset.inventoryStep)));
+        });
         deck.addEventListener('click', activateCard);
         deck.addEventListener('scroll', onScroll, { passive: true });
         deck.addEventListener('scrollend', () => {
@@ -478,6 +556,10 @@
     function focusDevice(id) {
         if (state && !state.devices.some(device => device.id === id)) return;
         selectedId = id;
+        if (root && query) {
+            query = '';
+            draw();
+        }
         if (deck?.clientWidth) centerSelection();
     }
 

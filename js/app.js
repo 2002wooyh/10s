@@ -524,7 +524,6 @@ const app = {
                 const sheet = document.getElementById('equipment-sheet');
                 if (!sheet) return;
 
-                // Force re-initialization with v2 flag
                 if (sheet.hasAttribute('data-initialized-v2')) return;
                 sheet.setAttribute('data-initialized-v2', 'true');
 
@@ -537,22 +536,17 @@ const app = {
 
                 const isExpanded = () => sheet.classList.contains('expanded');
 
-                // Touch Start - Anywhere on sheet
                 sheet.addEventListener('touchstart', (e) => {
                     const expanded = isExpanded();
                     const isContent = content.contains(e.target);
                     const scrollTop = content ? content.scrollTop : 0;
 
                     if (!expanded) {
-                        // Collapsed: Swipe UP anywhere opens it
                         isDragging = true;
                     } else {
-                        // Expanded
                         if (!isContent) {
-                            // Header/Handle: Always drag
                             isDragging = true;
                         } else {
-                            // Content: Only drag if at top
                             if (scrollTop <= 0) {
                                 isDragging = true;
                             } else {
@@ -566,7 +560,6 @@ const app = {
                     }
                 }, { passive: false });
 
-                // Touch Move
                 sheet.addEventListener('touchmove', (e) => {
                     if (!isDragging) return;
 
@@ -576,20 +569,14 @@ const app = {
                     const isContent = content.contains(e.target);
 
                     if (expanded && isContent) {
-                        // If moving UP (deltaY < 0), logic says scroll content down.
-                        // So we un-flag dragging to let native scroll take over? 
-                        // Actually, better to just return and let event bubble if it's a scroll.
                         if (deltaY < 0) return;
 
-                        // If moving DOWN (deltaY > 0) and at top, we want to close.
                         if (e.cancelable) e.preventDefault();
                     } else {
-                        // Collapsed or Header -> Prevent page bounce
                         if (e.cancelable) e.preventDefault();
                     }
                 }, { passive: false });
 
-                // Touch End
                 sheet.addEventListener('touchend', (e) => {
                     if (!isDragging) return;
                     isDragging = false;
@@ -601,17 +588,14 @@ const app = {
                     if (Math.abs(deltaY) > 50) {
                         if (deltaY < 0 && !expanded) {
                             sheet.classList.add('expanded');
-                            // Trigger Animation
                             this.animateChart(this.coveragePercent);
                         } else if (deltaY > 0 && expanded) {
                             sheet.classList.remove('expanded');
-                            // Reset Animation
                             this.animateChart(0);
                         }
                     }
                 });
 
-                // Mouse (Simple)
                 sheet.addEventListener('mousedown', (e) => {
                     isDragging = true;
                     startY = e.clientY;
@@ -670,12 +654,10 @@ const app = {
                 });
             },
 
-            // Animation helper
             animateChart(targetPercent) {
                 const chart = document.getElementById('efficiency-chart');
                 if (!chart) return;
 
-                // Simple lerp animation
                 const startPercent = parseFloat(chart.dataset.currentPercent || 0);
                 const startTime = performance.now();
                 const duration = 1500; // Slower, smoother
@@ -683,20 +665,17 @@ const app = {
                 const animate = (time) => {
                     const elapsed = time - startTime;
                     const progress = Math.min(elapsed / duration, 1);
-                    // Ease out Quartic (Smoother)
                     const ease = 1 - Math.pow(1 - progress, 4);
 
                     const current = startPercent + (targetPercent - startPercent) * ease;
 
                     chart.dataset.currentPercent = current;
 
-                    // Animate Text
                     const textEl = document.getElementById('total-efficiency');
                     if (textEl) {
                         textEl.innerText = Math.round(current) + '%';
                     }
 
-                    // Emotional Gradient: Sky Blue -> Vibrant Cyan
                     const themeStart = '#4facfe';
                     const themeEnd = '#00f2fe';
                     const emptyColor = '#eee'; // Softer empty color

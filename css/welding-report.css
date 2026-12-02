@@ -1,624 +1,125 @@
 .weld-report {
-    --weld-ink: var(--ink);
-    --weld-muted: var(--muted);
-    --weld-line: var(--line);
-    --weld-accent: #2574ca;
-    --weld-accent-ink: #205b9c;
-    --weld-accent-border: #d9eaff;
-    --weld-accent-track: #d9e9fb;
-    --weld-gradient: linear-gradient(135deg, var(--scan-sky), #3489ee);
-    --weld-radius: var(--ui-card-radius);
-    --weld-pad: var(--ui-panel-padding);
-    display: grid;
-    gap: var(--ui-section-gap);
-    min-width: 0;
-    color: var(--weld-ink);
-    animation: weld-report-enter .36s cubic-bezier(.18, .72, .24, 1) both;
+    --weld-muted: var(--report-muted);
+    --weld-accent: var(--report-accent);
+    --weld-line: var(--report-line);
+    --weld-accent-track: #dde8f6;
+    animation: weld-report-enter .3s ease-out both;
 }
-
-.weld-report :is(h2, h3, h4, p, dd) {
-    word-break: keep-all;
-    overflow-wrap: anywhere;
-}
-
 .weld-identity {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(112px, 46%);
+    grid-template-columns: 70px minmax(0, 1fr);
     align-items: center;
-    gap: 7px;
     min-width: 0;
-    padding: 0 3px 2px;
+    gap: 12px;
+    padding: 2px;
+    background: #fff;
 }
-
 .weld-identity-copy { min-width: 0; }
-.weld-identity h2 {
-    font-size: clamp(1.54rem, 6.5vw, 1.9rem);
-    font-weight: 800;
-    letter-spacing: -.06em;
-    line-height: 1.15;
-}
-
-.weld-model {
-    margin-top: 5px;
-    color: #365475;
-    font-size: clamp(.86rem, 3.85vw, 1rem);
-    font-weight: 670;
-    line-height: 1.35;
-}
-
-.weld-date {
-    display: block;
-    margin-top: 7px;
-    color: var(--weld-muted);
-    font-size: .73rem;
-    line-height: 1.5;
-}
-
-.weld-photo {
-    position: relative;
-    justify-self: center;
-    width: 100%;
-    height: clamp(138px, 42vw, 184px);
-    overflow: clip;
-}
-
-.weld-equipment-photo {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    display: block;
-    width: max(120%, 172px);
-    height: auto;
-    mix-blend-mode: multiply;
-    transform: translate(-50%, -50%);
-}
-
-.weld-score {
-    display: grid;
-    min-width: 0;
-    padding: clamp(17px, 5.5vw, 24px);
-    border: 1px solid var(--weld-accent-border);
-    border-radius: var(--weld-radius);
-    background: var(--ui-gradient-soft);
-}
-
-.weld-score-label {
-    color: #325d8a;
-    font-size: .82rem;
-    font-weight: 780;
-    line-height: 1.4;
-}
-
-.weld-score-value {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 2px 6px;
-    margin-top: 7px;
-    color: #34567e;
-    font-size: .83rem;
-    font-weight: 690;
-    line-height: 1.3;
-    font-variant-numeric: tabular-nums;
-}
-
-.weld-score-value strong {
-    color: var(--weld-accent-ink);
-    font-size: clamp(2.55rem, 12vw, 3.65rem);
-    font-weight: 820;
-    letter-spacing: -.075em;
-    line-height: 1.05;
-}
-
-.weld-score-track {
-    position: relative;
-    height: 8px;
-    overflow: hidden;
-    margin-top: 14px;
-    border-radius: 99px;
-    background: var(--weld-accent-track);
-}
-
-.weld-score-track i {
-    display: block;
-    width: var(--score);
-    height: 100%;
-    border-radius: inherit;
-    background: var(--weld-gradient);
-    transform-origin: left;
-    animation: weld-score-fill .65s cubic-bezier(.18, .72, .24, 1) .08s both;
-}
-
-@keyframes weld-score-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-
-.weld-score-scale {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 5px;
-    color: #4d6686;
-    font-size: .66rem;
-    font-weight: 680;
-    font-variant-numeric: tabular-nums;
-}
-
-.weld-score-summary { margin-top: 17px; }
-.weld-score-summary h3 {
-    color: #172e4c;
-    font-size: clamp(1.18rem, 5.3vw, 1.43rem);
-    letter-spacing: -.045em;
-    line-height: 1.32;
-}
-
-.weld-score-summary p { margin-top: 8px; }
-.weld-score-summary p, .weld-section > p, .weld-next li p {
-    color: var(--weld-muted);
-    font-size: .9rem;
-    line-height: 1.85;
-}
-
-.weld-findings, .weld-next {
-    min-width: 0;
-    padding: 2px 1px 0;
-}
-
-.weld-findings h3, .weld-next h3, .weld-section h3 {
-    color: var(--weld-ink);
-    font-size: var(--ui-heading-size);
-    letter-spacing: -.045em;
-    line-height: 1.3;
-}
-
-.weld-findings > header {
-    padding-bottom: 14px;
-    border-bottom: 1px solid var(--weld-line);
-}
-.weld-score .weld-player { margin-top: 14px; }
-.weld-player-status { margin-top: 6px; color: #8e3d20; font-size: .75rem; }
-
-.weld-finding {
-    display: grid;
-    gap: 13px;
-    min-width: 0;
-    padding-block: clamp(22px, 6.3vw, 29px);
-    border-bottom: 1px solid var(--weld-line);
-}
-
-.weld-finding:last-child { padding-bottom: 0; border-bottom: 0; }
-
-.weld-finding-head {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    min-width: 0;
-}
-
-.weld-finding-head > div { min-width: 0; }
-.weld-finding-head small {
-    display: block;
-    color: #526983;
-    font-size: .71rem;
-    font-weight: 710;
-    line-height: 1.55;
-}
-
-.weld-finding-head h4 {
-    margin: 4px 0 0;
-    color: #203550;
-    font-size: clamp(.96rem, 4.35vw, 1.12rem);
-    letter-spacing: -.037em;
-    line-height: 1.45;
-}
-
-.weld-finding-icon {
-    display: grid;
-    width: 37px;
-    height: 37px;
-    flex: none;
-    place-items: center;
-    border-radius: 11px;
-    background: #f0ebff;
-    color: #6e55a2;
-}
-
-.weld-finding-meta {
-    color: #3e5979;
-    font-size: .72rem;
-    font-weight: 720;
-    line-height: 1.6;
-}
-
-.weld-finding-copy, .weld-finding-action {
-    color: var(--weld-muted);
-    font-size: .9rem;
-    line-height: 1.85;
-}
-
-.weld-finding-action {
-    padding-inline-start: 12px;
-    border-inline-start: 2px solid #a8cff8;
-    color: var(--weld-accent-ink);
-}
-
-.weld-finding-compare {
-    display: grid;
-    gap: 10px;
-    min-width: 0;
-    padding: 13px 12px;
-    border-radius: 13px;
-    background: #f0f7ff;
-    font-size: .73rem;
-    font-variant-numeric: tabular-nums;
-}
-
-.weld-finding-compare > div {
-    display: grid;
-    grid-template-columns: minmax(44px, auto) minmax(24px, 1fr) minmax(63px, auto);
-    align-items: center;
-    gap: 6px;
-}
-
-.weld-finding-compare span { color: #536984; overflow-wrap: anywhere; }
-.weld-finding-compare > p { color: #385a7c; font-weight: 700; line-height: 1.5; }
-.weld-finding-compare strong { color: var(--weld-accent-ink); text-align: end; }
-.weld-finding-compare > div > div {
-    height: 5px;
-    overflow: hidden;
-    border-radius: 999px;
-    background: var(--weld-accent-track);
-}
-
-.weld-finding-compare i {
-    display: block;
-    width: var(--value, 0%);
-    height: 100%;
-    border-radius: inherit;
-    background: #89b9ec;
-}
-
-.weld-finding-compare > div + div i { background: var(--weld-gradient); }
-
-.weld-next ul {
-    display: grid;
-    margin: 14px 0 0;
-    padding: 0;
-    list-style: none;
-}
-
-.weld-next li {
-    padding: 13px 0;
-    border-top: 1px solid var(--weld-line);
-}
-
-.weld-next li:last-child { padding-bottom: 0; }
-.weld-next li strong { display: block; font-size: .9rem; line-height: 1.55; }
-.weld-next li p { margin-top: 4px; }
-
+.weld-identity h2 { margin: 0; color: var(--report-ink); font-size: 1.1rem; font-weight: 760; line-height: 1.35; letter-spacing: -.035em; }
+.weld-model { margin-top: 3px; color: #44546b; font-size: .8rem; font-weight: 560; line-height: 1.5; }
+.weld-date { display: block; margin-top: 5px; color: #66768c; font-size: .7rem; line-height: 1.5; }
+.weld-photo { display: grid; place-items: center; min-width: 0; height: 80px; }
+.weld-equipment-photo { display: block; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
 .weld-player {
     display: flex;
+    align-items: center;
     flex-wrap: wrap;
-    gap: 5px 9px;
-    align-items: center;
+    gap: 6px 10px;
     min-width: 0;
-    margin-top: 4px;
-    padding: 4px;
-    border: 1px solid var(--weld-accent-border);
-    border-radius: 16px;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--report-line);
     background: #fff;
 }
-
-.weld-play {
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    flex: none;
-    gap: 6px;
-    min-height: 44px;
-    padding: 6px 11px;
-    border: 1px solid transparent;
-    border-radius: 12px;
-    background: var(--ui-gradient-action);
-    color: var(--ui-action-ink);
-    font-size: .81rem;
-    font-weight: 780;
-    white-space: nowrap;
-}
-
-.weld-play:is(:hover, :active) { background: var(--ui-gradient-action-pressed); }
+.weld-play { display: inline-flex; justify-content: center; align-items: center; flex: none; gap: 6px; min-height: 44px; padding: 8px 10px; border: 0; border-radius: 11px; background: #edf5ff; color: #0759b9; font-size: .8rem; font-weight: 680; white-space: nowrap; }
+.weld-play:is(:hover, :active) { background: #e2effc; }
 .weld-play svg { flex: none; }
-.weld-player-track {
-    display: grid;
-    grid-template-columns: minmax(50px, 1fr) auto;
-    gap: 7px;
-    align-items: center;
-    flex: 1 1 118px;
-    min-width: 0;
-}
-
-.weld-player-track input[type="range"] {
-    appearance: none;
-    width: 100%;
-    min-width: 0;
-    height: 44px;
-    margin: 0;
-    background: transparent;
-    cursor: pointer;
-}
-
-.weld-player-track input[type="range"]::-webkit-slider-runnable-track {
-    height: 5px;
-    border-radius: 999px;
-    background: linear-gradient(90deg, var(--weld-accent) var(--weld-played, 0%), var(--weld-accent-track) var(--weld-played, 0%));
-}
-
-.weld-player-track input[type="range"]::-moz-range-track {
-    height: 5px;
-    border-radius: 999px;
-    background: linear-gradient(90deg, var(--weld-accent) var(--weld-played, 0%), var(--weld-accent-track) var(--weld-played, 0%));
-}
-
-.weld-player-track input[type="range"]::-webkit-slider-thumb {
-    appearance: none;
-    width: 13px;
-    height: 13px;
-    margin-top: -4px;
-    border: 0;
-    border-radius: 50%;
-    background: var(--weld-accent);
-}
-
-.weld-player-track input[type="range"]::-moz-range-thumb {
-    width: 13px;
-    height: 13px;
-    border: 0;
-    border-radius: 50%;
-    background: var(--weld-accent);
-}
-
-.weld-player-track [data-weld-time] {
-    padding-inline-end: 4px;
-    color: var(--weld-muted);
-    font-size: .69rem;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-}
-
-.weld-section {
-    min-width: 0;
-    padding: var(--weld-pad);
-}
-
-.weld-chart-panel {
-    border: 1px solid var(--weld-line);
-    border-radius: var(--weld-radius);
-    background: #fff;
-}
-
-.weld-section > p { margin-top: 8px; }
-
-.weld-conditions { padding: 0 1px; }
-.weld-conditions-estimate {
-    margin-inline-start: 4px;
-    color: #6f7e90;
-    font-size: .72rem;
-    font-weight: 550;
-    letter-spacing: 0;
-}
-.weld-conditions dl {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: clamp(15px, 5vw, 22px);
-    margin-top: 17px;
-    border-bottom: 1px solid var(--weld-line);
-}
-.weld-conditions dl > div {
-    display: grid;
-    grid-template-rows: 1fr auto;
-    min-width: 0;
-    padding: 12px 1px 13px;
-    border-top: 1px solid var(--weld-line);
-}
-.weld-conditions dt {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: start;
-    column-gap: 6px;
-    color: var(--weld-muted);
-    font-size: .76rem;
-    font-weight: 650;
-    line-height: 1.5;
-}
-.weld-condition-name {
-    overflow-wrap: anywhere;
-    word-break: keep-all;
-}
-.weld-condition-status {
-    justify-self: end;
-    padding: 1px 5px;
-    border-radius: 5px;
-    font-size: .66rem;
-    font-weight: 730;
-    line-height: 1.5;
-    white-space: nowrap;
-}
-.weld-condition-status[data-tone="good"] { color: #18714f; background: #eaf7f0; }
-.weld-condition-status[data-tone="caution"] { color: #9a4b07; background: #fff1e1; }
-.weld-condition-status[data-tone="high"] { color: #ac363f; background: #fcecef; }
-.weld-conditions dd {
-    margin-top: 5px;
-    line-height: 1.4;
-    font-variant-numeric: tabular-nums;
-}
-.weld-conditions dd strong {
-    font-size: clamp(1.2rem, 5.5vw, 1.55rem);
-    letter-spacing: -.04em;
-}
-.weld-conditions dd span {
-    color: var(--weld-muted);
-    font-size: .76rem;
-    white-space: nowrap;
-}
-.weld-chart {
-    min-width: 0;
-    margin: 13px 0 0;
-    background: #fff;
-}
-
-.weld-plot {
-    display: block;
-    width: 100%;
-    height: auto;
-    overflow: visible;
-}
-
-.weld-axis {
-    stroke: #e4e8ed;
-    stroke-width: 1;
-    vector-effect: non-scaling-stroke;
-}
-
-.weld-grid {
-    stroke: #eff3f8;
-    stroke-width: 1;
-    vector-effect: non-scaling-stroke;
-}
-
-.weld-axis-label {
-    fill: #4d5d70;
-    font: 550 12px system-ui, sans-serif;
-    font-variant-numeric: tabular-nums;
-}
-
-.weld-waveform, .weld-spectrum-line {
-    stroke: var(--ui-chart-line);
-    stroke-width: 1.25;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    vector-effect: non-scaling-stroke;
-}
-.weld-waveform, .weld-spectrum-fill { fill: var(--ui-chart-fill); }
+.weld-player-track { display: grid; grid-template-columns: minmax(45px, 1fr) auto; align-items: center; gap: 9px; flex: 1 1 112px; min-width: 0; }
+.weld-player-track input[type='range'] { appearance: none; width: 100%; min-width: 0; height: 44px; margin: 0; background: transparent; cursor: pointer; }
+.weld-player-track input[type='range']::-webkit-slider-runnable-track { height: 4px; border-radius: 99px; background: linear-gradient(90deg, var(--report-accent) var(--weld-played, 0%), #e9ecf5 var(--weld-played, 0%)); }
+.weld-player-track input[type='range']::-moz-range-track { height: 4px; border-radius: 99px; background: linear-gradient(90deg, var(--report-accent) var(--weld-played, 0%), #e9ecf5 var(--weld-played, 0%)); }
+.weld-player-track input[type='range']::-webkit-slider-thumb { appearance: none; width: 10px; height: 10px; margin-top: -3px; border: 0; border-radius: 50%; background: var(--report-accent); }
+.weld-player-track input[type='range']::-moz-range-thumb { width: 10px; height: 10px; border: 0; border-radius: 50%; background: var(--report-accent); }
+.weld-player-track [data-weld-time] { color: #617187; font-size: .69rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.weld-player-status { color: #9a4c46; font-size: .74rem; line-height: 1.6; }
+.weld-section, .weld-findings { min-width: 0; }
+.weld-section h3, .weld-findings h3 { color: var(--report-ink); font-size: .95rem; font-weight: 720; line-height: 1.4; letter-spacing: -.03em; }
+.weld-section > p { margin-top: 8px; color: #4e6077; font-size: .875rem; line-height: 1.85; }
+.weld-conditions-estimate { margin-left: 4px; color: #66768c; font-size: .72rem; font-weight: 500; letter-spacing: 0; }
+.weld-conditions dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 17px; margin-top: 13px; border-bottom: 1px solid var(--report-line); }
+.weld-conditions dl > div { display: grid; grid-template-rows: 1fr auto; min-width: 0; padding: 11px 0; border-top: 1px solid var(--report-line); }
+.weld-conditions dt { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; column-gap: 5px; color: #4e6077; font-size: .75rem; line-height: 1.6; }
+.weld-condition-name { word-break: keep-all; overflow-wrap: anywhere; }
+.weld-condition-status { justify-self: end; padding: 1px 4px; border-radius: 4px; font-size: .6rem; font-weight: 650; line-height: 1.5; white-space: nowrap; }
+.weld-condition-status[data-tone='good'] { color: #358268; background: #eef8f3; }
+.weld-condition-status[data-tone='caution'] { color: #aa7842; background: #fff5e9; }
+.weld-condition-status[data-tone='high'] { color: #b76268; background: #fdf0f1; }
+.weld-conditions dd { margin-top: 5px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.weld-conditions dd strong { font-size: 1.17rem; font-weight: 700; letter-spacing: -.04em; }
+.weld-conditions dd span { color: #8b92a3; font-size: .68rem; white-space: nowrap; }
+.weld-chart { min-width: 0; margin: 13px 0 0; }
+.weld-plot { display: block; width: 100%; height: auto; overflow: visible; }
+.weld-axis { stroke: #e4e8ed; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.weld-grid { stroke: #f0f2f7; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.weld-axis-label { fill: #52647b; font: 11px system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.weld-waveform, .weld-spectrum-line { stroke: var(--report-accent); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.weld-waveform, .weld-spectrum-fill { fill: #e6f1ff; }
 .weld-spectrum-line { fill: none; }
-.weld-peak-dot { fill: var(--ui-chart-line); stroke: white; stroke-width: 1.3; vector-effect: non-scaling-stroke; }
-
-.weld-band-gas { --weld-band-color: #63a7ef; }
-.weld-band-spatter { --weld-band-color: #a78bdd; }
-.weld-plot rect:is(.weld-band-gas, .weld-band-spatter) {
-    fill: var(--weld-band-color);
-    fill-opacity: .26;
-}
-
-.weld-band-legend {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px 12px;
-    margin: 3px 1px 0;
-    color: #3e5979;
-    font-size: .75rem;
-    font-weight: 680;
-    line-height: 1.5;
-    word-break: keep-all;
-}
-
-.weld-band-legend > span { display: flex; align-items: baseline; gap: 6px; }
-.weld-band-legend small {
-    display: block;
-    color: var(--weld-muted);
-    font-size: inherit;
-    font-weight: 530;
-    font-variant-numeric: tabular-nums;
-}
-.weld-band-legend i {
-    display: block;
-    width: 12px;
-    height: 9px;
-    flex: none;
-    border-radius: 3px;
-    background: var(--weld-band-color);
-}
-
-.weld-method {
-    margin-top: 3px;
-    color: var(--weld-muted);
-}
-
-.weld-method summary {
-    min-height: 44px;
-    padding: 12px 0;
-    font-size: .76rem;
-    font-weight: 720;
-    cursor: pointer;
-}
-
-.weld-method p { padding-bottom: 10px; font-size: .8rem; line-height: 1.8; }
-
-.weld-fft-note {
-    margin-top: 16px;
-    font-size: .83rem;
-    line-height: 1.8;
-}
-.weld-fft-note p { color: var(--weld-muted); }
-
-.weld-actions { display: flex; gap: 8px; min-width: 0; }
-.weld-actions .btn-secondary {
-    flex: 1 1 0;
-    min-height: 44px;
-    padding-inline: 7px;
-    border-color: transparent;
-    background: var(--ui-gradient-action);
-    color: var(--ui-action-ink);
-    font-size: .81rem;
-}
-.weld-actions .btn-secondary:is(:hover, :active) { background: var(--ui-gradient-action-pressed); }
-
+.weld-peak-dot { fill: var(--report-accent); stroke: white; stroke-width: 1.3; vector-effect: non-scaling-stroke; }
+.weld-band-gas { --weld-band-color: #87b5e5; }
+.weld-band-spatter { --weld-band-color: #b6a2db; }
+.weld-plot rect:is(.weld-band-gas, .weld-band-spatter) { fill: var(--weld-band-color); fill-opacity: .2; }
+.weld-band-legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 4px 0 0; color: #69718b; font-size: .68rem; line-height: 1.6; word-break: keep-all; }
+.weld-band-legend > span { display: flex; align-items: baseline; gap: 5px; }
+.weld-band-legend small { display: block; color: #939aab; font-size: .64rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.weld-band-legend i { display: block; flex: none; width: 8px; height: 8px; border-radius: 3px; background: var(--weld-band-color); }
+.weld-fft-note { margin-top: 14px; color: var(--report-muted); font-size: .75rem; line-height: 1.8; }
+.weld-method { margin-top: 7px; color: var(--report-muted); }
+.weld-method summary { min-height: 44px; padding: 12px 0; font-size: .72rem; font-weight: 650; cursor: pointer; }
+.weld-method p { padding-bottom: 5px; font-size: .75rem; line-height: 1.8; }
+.weld-findings > header { padding-bottom: 12px; border-bottom: 1px solid var(--report-line); }
+.weld-finding { display: grid; min-width: 0; gap: 11px; padding-block: 22px; border-bottom: 1px solid var(--report-line); }
+.weld-finding:last-child { padding-bottom: 0; border-bottom: 0; }
+.weld-finding-head { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.weld-finding-head > div { min-width: 0; }
+.weld-finding-head small { display: block; color: #8b92a3; font-size: .68rem; line-height: 1.5; }
+.weld-finding-head h4 { margin-top: 4px; color: var(--report-ink); font-size: .94rem; font-weight: 700; line-height: 1.6; letter-spacing: -.035em; }
+.weld-finding-icon { display: grid; flex: none; width: 32px; height: 32px; place-items: center; border-radius: 10px; background: #eef5fc; color: #7e9bb8; }
+.weld-finding-meta { color: #888da3; font-size: .68rem; line-height: 1.7; }
+.weld-finding-copy, .weld-finding-action { color: #4e6077; font-size: .875rem; line-height: 1.85; }
+.weld-finding-action { padding-left: 11px; border-left: 2px solid #bdd7ee; color: #55799d; }
+.weld-finding-compare { display: grid; min-width: 0; gap: 10px; padding: 12px; border-radius: 12px; background: #f4f8fc; font-size: .7rem; font-variant-numeric: tabular-nums; }
+.weld-finding-compare > div { display: grid; grid-template-columns: minmax(42px, auto) minmax(15px, 1fr) minmax(62px, auto); align-items: center; gap: 6px; }
+.weld-finding-compare span { color: #8b92a3; }
+.weld-finding-compare > p { color: #7c8195; font-weight: 600; }
+.weld-finding-compare strong { color: #55799d; font-weight: 650; text-align: end; }
+.weld-finding-compare > div > div { height: 4px; overflow: hidden; border-radius: 99px; background: #e3edf7; }
+.weld-finding-compare i { display: block; height: 100%; border-radius: inherit; background: #bfd3e5; }
+.weld-finding-compare > div + div i { background: #83b4e2; }
 .weld-skeleton { animation: none; }
-.weld-shimmer {
-    display: block;
-    height: 14px;
-    border-radius: 7px;
-    background: linear-gradient(105deg, #e3eefb 18%, #f4f9ff 38%, #e3eefb 60%);
-    background-size: 220% 100%;
-    animation: weld-shimmer 1.45s ease-in-out infinite;
-}
-.weld-skeleton-name { width: 83%; height: clamp(28px, 7.5vw, 35px); }
-.weld-skeleton-model { width: 72%; height: 16px; margin-top: 5px; }
-.weld-skeleton-date { width: 91%; height: 13px; margin-top: 7px; }
-.weld-skeleton-photo { position: absolute; inset: 12% 10%; height: auto; border-radius: 21px; }
-.weld-skeleton-status { width: 64px; height: 16px; }
-.weld-skeleton-score { width: 31%; height: clamp(44px, 12vw, 60px); margin-top: 8px; }
-.weld-skeleton-score-track { width: 100%; height: 8px; margin-top: 14px; border-radius: 99px; }
-.weld-skeleton-score-scale { width: 100%; height: 10px; margin-top: 5px; }
-.weld-skeleton .weld-score-summary { display: grid; gap: 5px; }
-.weld-skeleton-heading { width: 77%; height: clamp(24px, 6.84vw, 30px); }
-.weld-skeleton-copy { display: grid; gap: 9px; padding-block: 6px 4px; }
+.weld-shimmer { display: block; height: 12px; border-radius: 7px; background: linear-gradient(105deg, #e5edf6 18%, #f5f8fc 38%, #e5edf6 60%); background-size: 220% 100%; animation: weld-shimmer 1.4s ease-in-out infinite; }
+.weld-skeleton-name { width: 76%; height: 21px; }
+.weld-skeleton-model { width: 84%; height: 12px; margin-top: 7px; }
+.weld-skeleton-date { width: 65%; height: 10px; margin-top: 8px; }
+.weld-skeleton-photo { width: 100%; height: 80px; border-radius: 12px; }
+.weld-skeleton-status { width: 45%; height: 12px; }
+.weld-skeleton-value { width: 27%; height: 22px; }
+.weld-skeleton-heading { width: 100%; height: 60px; }
+.weld-skeleton-copy { display: grid; gap: 9px; padding-block: 5px; }
 .weld-skeleton-copy i { width: 94%; height: 12px; }
-.weld-skeleton-copy i + i { width: 59%; }
-.weld-skeleton .weld-player { min-height: 54px; }
-.weld-skeleton .weld-player i:first-child { width: 84px; height: 44px; border-radius: 12px; }
+.weld-skeleton-copy i + i { width: 65%; }
+.weld-skeleton-button { width: 100%; height: 48px; margin-top: 4px; border-radius: 14px; }
+.weld-skeleton .weld-player { min-height: 60px; }
+.weld-skeleton .weld-player i:first-child { width: 80px; height: 44px; border-radius: 11px; }
 .weld-skeleton .weld-player i:last-child { flex: 1; }
-.weld-conditions-placeholder { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 17px; }
-.weld-conditions-placeholder i { height: 45px; }
-
-@keyframes weld-shimmer {
-    from { background-position: 120% 0; }
-    to { background-position: -100% 0; }
-}
-
-@keyframes weld-report-enter {
-    from { opacity: 0; transform: translateY(7px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
+.weld-skeleton-checks { display: grid; gap: 9px; min-height: 68px; padding: 15px 2px; border-top: 1px solid var(--report-line); background: #fff; }
+.weld-skeleton-checks i:first-child { width: 45%; height: 16px; }
+.weld-skeleton-checks i + i { width: 72%; height: 12px; }
+@keyframes weld-shimmer { from { background-position: 120% 0; } to { background-position: -100% 0; } }
+@keyframes weld-report-enter { from { opacity: .6; transform: translateY(5px); } to { opacity: 1; transform: none; } }
 @media (max-width: 350px) {
-    .weld-player { gap: 5px 8px; }
+    .weld-identity { grid-template-columns: 60px minmax(0, 1fr); gap: 9px; }
     .weld-play { padding-inline: 8px; }
+    .weld-player { gap: 6px; }
+    .weld-conditions dl { column-gap: 12px; }
 }
-
-@media (max-height: 650px) {
-    .weld-photo { height: clamp(104px, 23dvh, 134px); }
-    .weld-score { padding: 15px; }
-    .weld-score-summary { margin-top: 13px; }
-    .weld-score .weld-player { margin-top: 11px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .weld-report, .weld-shimmer, .weld-score-track i { animation: none; }
-}
+@media (prefers-reduced-motion: reduce) { .weld-report, .weld-shimmer { animation: none; } }

@@ -27,7 +27,6 @@
         reversedIndices[index] = (reversedIndices[index >> 1] >> 1) | ((index & 1) * FFT_SIZE / 2);
     }
 
-    // AudioWorklet collects PCM without sending the microphone signal to the speakers.
     const pcmProcessor = `
         class MachineSoundCapture extends AudioWorkletProcessor {
             constructor() {
@@ -247,7 +246,6 @@
         const lastBin = Math.min(spectrum.length - 1, Math.floor(HIGH_HZ / binHz));
         let frames = 0;
 
-        // Average the power spectra of overlapping Hann-windowed frames.
         for (let start = 0; start + FFT_SIZE <= samples.length; start += FFT_SIZE / 2) {
             imaginary.fill(0);
             for (let index = 0; index < FFT_SIZE; index++) {
@@ -266,8 +264,6 @@
         for (let bin = firstBin, band = 0; bin <= lastBin; bin++) {
             if (spectrum[bin] > spectrum[peakBin]) peakBin = bin;
 
-            // Split the bin's power across any overlapping bands. This keeps
-            // the frequency grid usable at both 44.1 kHz and 48 kHz capture rates.
             let startHz = Math.max(LOW_HZ, (bin - 0.5) * binHz);
             const endHz = Math.min(HIGH_HZ, (bin + 0.5) * binHz);
             while (band < bands.length && startHz < endHz) {
@@ -285,7 +281,6 @@
 
         let peakOffset = 0;
         if (peakBin > firstBin && peakBin < lastBin) {
-            // Refine the peak location between FFT bins using the local log spectrum.
             const left = Math.log(Math.max(spectrum[peakBin - 1], MIN_POWER));
             const center = Math.log(Math.max(spectrum[peakBin], MIN_POWER));
             const right = Math.log(Math.max(spectrum[peakBin + 1], MIN_POWER));

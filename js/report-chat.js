@@ -164,7 +164,7 @@
         }).join(', ');
         return '리포트의 조건별 추정값은 ' + values + '예요. ' + (referringBack ?
             '전류·전압과 송급 속도는 장비 기록에서, CTWD와 용접 속도는 작업 기록에서 확인해요.' :
-            '실제 값은 장비 표시나 작업 기록과 대조해 주세요.');
+            '장비 표시값이나 작업 기록과 함께 확인해 주세요.');
     }
 
     function reportAnswer(question, history, report, device, welding) {
@@ -210,12 +210,12 @@
             [!flowCheckQuestion && gasQuestion.test(topic),
                 gasRange + '에서 가장 큰 성분은 ' + number.format(gasPeak.frequencyHz) + ' Hz, ' + number.format(gasPeak.dbFS) + ' dBFS예요. 비교 기준 ' + gas.referenceDbFS + ' dBFS와의 차이는 ' + signedGasChange + '예요. ' +
                     '유량 비교 기준은 ' + gas.referenceFlow + ' L/min, 리포트의 추정값은 ' + gas.estimatedFlow + ' L/min이에요.' + gasStatusNote,
-                '유량계의 표시값을 L/min으로 기록해 실제 유량을 확인해요. ' + gas.estimatedFlow + ' L/min은 리포트에 표시된 추정값이고, ' + signedGasChange + '는 가동음의 차이예요.'],
+                '유량계의 표시값을 L/min으로 기록해 유량을 확인해요. ' + gas.estimatedFlow + ' L/min은 리포트에 표시된 추정값이고, ' + signedGasChange + '는 가동음의 차이예요.'],
             [/스패터|스파터|스펙터|spatter|금속\s*방울/iu.test(topic),
-                '스패터는 아크가 불안정할 때 동반될 수 있는 금속 방울이에요. 리포트에서는 ' + spatterRange + ' 대역을 살펴봐요. 비교 기준은 ' + spatter.referenceCount + '회, 추정값은 ' + spatter.estimatedCount + '회예요. 실제 횟수는 작업 영상에서 확인해요.',
-                '작업 영상에서 금속 방울이 튀는 시각을 적고 시간 파형의 같은 시각과 비교해 보세요. 실제 횟수는 영상에서 센 값으로 확인해요.'],
+                '스패터는 아크가 불안정할 때 동반될 수 있는 금속 방울이에요. 리포트에서는 ' + spatterRange + ' 대역을 살펴봐요. 비교 기준은 ' + spatter.referenceCount + '회, 추정값은 ' + spatter.estimatedCount + '회예요. 발생 횟수는 작업 영상과 함께 확인해 주세요.',
+                '작업 영상에서 금속 방울이 튀는 시각을 적고 시간 파형의 같은 시각과 비교해 보세요. 영상에서 확인한 횟수와 리포트의 추정값을 대조해요.'],
             [/험핑|용락|humping|burn\s*through|구멍/iu.test(topic),
-                '험핑은 용접 비드가 물결처럼 반복해서 솟는 모양이에요. 리포트에서는 가능성을 살펴보도록 안내해요. 실제 여부는 비드 사진이나 작업 영상으로 확인해요.',
+                '험핑은 용접 비드가 물결처럼 반복해서 솟는 모양이에요. 비드 사진이나 작업 영상에서 일정한 간격으로 솟은 부분이 있는지 확인해 주세요.',
                 '비드의 길이 방향을 따라 반복적으로 높아지는 부분이 있는지 확인해요. 소재를 관통한 구멍이 있다면 용락 가능성을 별도로 확인할 수 있어요.'],
             [/주파수|피크|fft|그래프|파형|dbfs|hz/iu.test(topic),
                 '이 녹음에서 가장 큰 주파수 성분은 ' + number.format(signal.fft.peakHz) + ' Hz이고, 레벨은 ' + number.format(signal.fft.peakDbFS) + ' dBFS예요. 특정 결함을 확인하려면 같은 조건의 기준음과 작업 기록을 비교해야 해요.',
@@ -345,7 +345,6 @@
                         }
                     }
                 } catch {
-                    // A local answer is available without a server connection.
                 }
             }
             return localAnswer(turn.question);

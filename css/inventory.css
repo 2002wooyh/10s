@@ -9,42 +9,86 @@
     scrollbar-width: none;
     background: var(--page-background);
     padding-bottom: var(--nav-space);
+    --inventory-search-space: 0px;
 }
+#inventory-screen.is-searching { --inventory-search-space: 56px; }
 #inventory-screen::-webkit-scrollbar,
 .inventory-deck-scroll::-webkit-scrollbar { display: none; }
-.inventory-header {
-    flex: none;
-    padding: var(--screen-title-top) var(--screen-title-gutter) 0;
-}
-.inventory-content {
+.inventory-header { flex: none; padding: var(--screen-title-top) var(--screen-title-gutter) 0; }
+.inventory-title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.inventory-title-row h1 { margin: 0; }
+.inventory-header-actions { display: flex; align-items: center; gap: 3px; margin-right: -7px; }
+.inventory-find-button {
     display: grid;
-    align-items: center;
-    flex: 1 0 auto;
-    min-width: 0;
-    padding-top: clamp(16px, 5dvh, 40px);
+    width: 44px;
+    height: 44px;
+    flex: none;
+    place-items: center;
+    border: 0;
+    border-radius: 13px;
+    color: #2d79bb;
+    background: transparent;
 }
+.inventory-find-button:active { background: var(--blue-soft); }
+.inventory-find-button:disabled { color: #b3bdcb; }
+.inventory-search {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 44px;
+    margin-top: 10px;
+    padding: 0 13px;
+    border: 1px solid var(--line);
+    border-radius: var(--ui-control-radius);
+    color: #8894a6;
+    background: rgba(255, 255, 255, .92);
+}
+.inventory-search > svg { flex: none; }
+.inventory-search:focus-within { border-color: #9cc3eb; box-shadow: 0 0 0 3px var(--blue-soft); }
+.inventory-search input {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 0;
+    border: 0;
+    outline: none;
+    color: var(--ink);
+    background: transparent;
+    font-size: .8rem;
+}
+.inventory-search input::placeholder { color: #8894a6; }
+.inventory-search input:focus-visible { outline: none; }
+.inventory-content { display: flex; flex-direction: column; flex: 1 0 auto; min-width: 0; padding-top: 16px; }
+.inventory-catalog {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    --inventory-reserved-space: 132px;
+    --inventory-card-height: max(196px, min(480px, calc(100dvh - var(--screen-title-top) - var(--nav-space) - var(--inventory-reserved-space) - var(--inventory-search-space))));
+}
+.inventory-catalog:has(.inventory-deck-controls) { --inventory-reserved-space: 186px; }
 .inventory-deck { min-width: 0; }
 .inventory-deck-scroll {
-    --inventory-card-width: min(75vw, 320px);
+    --inventory-card-width: min(80vw, 338px);
     position: relative;
     overflow-x: auto;
     overflow-y: hidden;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
     overscroll-behavior-x: contain;
-    padding: 4px max(0px, calc((100% - var(--inventory-card-width)) / 2)) 16px;
+    padding: 4px max(0px, calc((100% - var(--inventory-card-width)) / 2)) 18px;
     user-select: none;
     cursor: grab;
 }
 .inventory-deck-scroll:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
 .inventory-deck-scroll.is-dragging { cursor: grabbing; scroll-snap-type: none; }
-.inventory-card-track { display: flex; gap: 16px; list-style: none; padding: 0; }
+.inventory-card-track { display: flex; gap: 14px; align-items: stretch; list-style: none; padding: 0; }
 .inventory-card {
     flex: 0 0 var(--inventory-card-width);
     width: var(--inventory-card-width);
+    height: var(--inventory-card-height);
     min-width: 0;
-    aspect-ratio: 3 / 4;
-    max-height: min(400px, 52dvh);
     overflow: hidden;
     border: 1px solid var(--line);
     border-radius: var(--ui-card-radius);
@@ -52,11 +96,11 @@
     scroll-snap-align: center;
     scroll-snap-stop: always;
     transform: scale(.96);
-    opacity: .74;
-    box-shadow: 0 13px 26px -18px rgba(22, 39, 64, .27);
-    transition: transform .25s ease, opacity .25s ease, box-shadow .25s ease;
+    opacity: .7;
+    box-shadow: 0 16px 30px -19px rgba(27, 69, 115, .28);
+    transition: transform .3s ease, opacity .3s ease, box-shadow .3s ease;
 }
-.inventory-card.is-centered { transform: scale(1); opacity: 1; box-shadow: 0 14px 28px -17px rgba(22, 39, 64, .34); }
+.inventory-card.is-centered { transform: scale(1); opacity: 1; box-shadow: 0 15px 28px -17px rgba(24, 55, 94, .3); }
 .inventory-card-button {
     display: grid;
     grid-template-rows: minmax(0, 1fr) auto;
@@ -71,35 +115,71 @@
     text-align: left;
     cursor: pointer;
 }
-.inventory-card-button:focus-visible { outline: 2px solid var(--blue); outline-offset: -3px; }
+.inventory-card-button:focus-visible { outline: 2px solid var(--blue); outline-offset: -4px; }
 .inventory-deck-scroll.is-dragging .inventory-card-button { cursor: grabbing; }
 .inventory-card-image {
     position: relative;
     display: grid;
     min-height: 0;
     place-items: center;
-    padding: 29px 19px 7px;
+    overflow: hidden;
+    padding: 38px 18px 10px;
+    background: #fff;
     pointer-events: none;
 }
-.inventory-card-image img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
-.inventory-card-image > .inventory-status { position: absolute; top: 12px; left: 12px; }
-.inventory-image-fallback { color: #8ab7ef; }
+.inventory-card-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: contain;
+    transform: scale(1.22);
+}
+.inventory-card-image > .inventory-status { position: absolute; z-index: 2; top: 15px; left: 16px; background: rgba(255, 255, 255, .9); }
+.inventory-image-fallback { color: #4e87bb; }
 .inventory-card-caption {
     position: relative;
     display: grid;
     min-width: 0;
-    gap: 4px;
-    padding: 10px 38px 15px 16px;
+    gap: 6px;
+    padding: 19px 50px 21px 21px;
+    background: #fff;
 }
 .inventory-card-caption strong {
+    display: -webkit-box;
     min-width: 0;
+    overflow: hidden;
     overflow-wrap: anywhere;
-    font-size: clamp(.95rem, 4.2vw, 1.14rem);
-    line-height: 1.3;
-    letter-spacing: -.03em;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: clamp(1.18rem, 5.6vw, 1.45rem);
+    font-weight: 850;
+    line-height: 1.28;
+    letter-spacing: -.045em;
 }
-.inventory-card-caption span { color: var(--muted); font-size: .77rem; overflow-wrap: anywhere; }
-.inventory-card-caption > svg { position: absolute; right: 13px; bottom: 17px; color: #657a94; }
+.inventory-card-caption > span { color: #5b718c; font-size: .79rem; line-height: 1.5; overflow-wrap: anywhere; }
+.inventory-card-caption > svg { position: absolute; right: 18px; top: 24px; color: #367fbc; }
+.inventory-deck-controls { display: flex; width: min(100% - 44px, 310px); min-height: 44px; align-items: center; justify-content: center; gap: 16px; margin: 0 auto; }
+.inventory-deck-arrow {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    place-items: center;
+    padding: 0;
+    border: 1px solid #c7dcef;
+    border-radius: 50%;
+    color: #297aba;
+    background: rgba(255, 255, 255, .82);
+}
+.inventory-deck-arrow:active { background: #e7f2ff; }
+.inventory-deck-dots { display: flex; min-width: 0; align-items: center; justify-content: center; gap: 5px; }
+.inventory-deck-dots > span { width: 5px; height: 5px; border-radius: 5px; background: #c0d3e5; transition: width .25s ease, background .25s ease; }
+.inventory-deck-dots > .is-current { width: 17px; background: #3d92d4; }
+.inventory-card-actions { display: grid; flex: none; padding-top: 12px; margin: auto var(--screen-title-gutter) 0; }
+.inventory-register-button { display: flex; width: 100%; min-height: 46px; align-items: center; justify-content: center; gap: 7px; padding: 10px 16px; border: 1px solid #85bfee; border-radius: 13px; color: var(--ui-action-ink); background: var(--ui-gradient-action); font-size: .85rem; font-weight: 700; line-height: 1.5; }
+.inventory-register-button:active { background: var(--ui-gradient-action-pressed); }
+.inventory-register-button > svg { flex: none; }
 .inventory-status {
     flex: none;
     display: inline-flex;
@@ -119,6 +199,7 @@
     background: #f3f8ff;
     box-shadow: inset 0 0 0 1px #bad9fa;
 }
+.inventory-status.pending { color: #64738a; background: #edf1f6; }
 .inventory-status.attention { color: #6e4a11; background: #fff2db; }
 .inventory-status.check { color: #954126; background: #ffede4; }
 .inventory-detail-story { display: grid; gap: var(--ui-section-gap); }
@@ -138,6 +219,24 @@
 .inventory-hero-copy h2 + .inventory-status { margin-top: 8px; }
 .inventory-hero-image { display: grid; place-items: center; min-width: 0; min-height: 75px; }
 .inventory-hero-image img { width: 100%; max-height: 89px; object-fit: contain; mix-blend-mode: multiply; }
+.inventory-inspect-button {
+    display: flex;
+    width: 100%;
+    min-height: 48px;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border: 1px solid #9ac8f2;
+    border-radius: var(--ui-control-radius);
+    color: var(--ui-action-ink);
+    background: var(--ui-gradient-action);
+    text-align: left;
+    font-size: .87rem;
+    font-weight: 700;
+}
+.inventory-inspect-button > svg { flex: none; }
+.inventory-inspect-button > svg:last-child { margin-left: auto; }
+.inventory-inspect-button:active { background: var(--ui-gradient-action-pressed); }
 .inventory-scroll-entered { animation: inventory-detail-entry .4s cubic-bezier(.2, .72, .24, 1) both; }
 .inventory-trend.inventory-scroll-entered, .inventory-activity.inventory-scroll-entered {
     animation-name: inventory-detail-scale;
@@ -314,10 +413,17 @@
 .inventory-empty p { color: var(--muted); margin: 6px 0 12px; font-size: .83rem; line-height: 1.55; }
 @media (max-width: 350px) {
     .inventory-specs { gap: 6px; }
-    .inventory-card-caption { padding-left: 12px; }
+    .inventory-card-caption { gap: 4px; padding: 14px 42px 16px 16px; }
+    .inventory-card-caption > span { font-size: .73rem; }
+    .inventory-card-caption > svg { right: 13px; top: 18px; }
+    .inventory-content { padding-top: 10px; }
     .inventory-history-row { gap: 5px; padding-inline: 6px; }
 }
+@media (max-height: 620px) {
+    .inventory-content { padding-top: 7px; }
+    .inventory-card-image { padding: 28px 14px 4px; }
+}
 @media (prefers-reduced-motion: reduce) {
-    .inventory-card { transition: none; }
+    .inventory-card, .inventory-deck-dots > span { transition: none; }
     .inventory-scroll-entered { animation: none; }
 }
